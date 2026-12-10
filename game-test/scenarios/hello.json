@@ -1,8 +1,8 @@
 {
-  "name": "/tazuna replies with a greeting",
+  "name": "/tazuna give hands out the item",
   "steps": [
-    { "on": "Alice", "action": "chat", "text": "/tazuna" },
-    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Hello from Tazuna!", "timeout": 10 },
+    { "on": "Alice", "action": "chat", "text": "/tazuna give Alice" },
+    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Alice にすごい手綱を 1 個渡しました", "timeout": 10 },
     { "on": "Alice", "action": "screenshot", "name": "hello" }
   ]
 }

@@ -29,6 +29,10 @@ dependencies {
     implementation(libs.kotlin.reflect)
 
     implementation(libs.kotlinx.serialization.json)
+    // config.conf (HOCON) の読み込み
+    implementation(libs.kotlinx.serialization.hocon)
+    // サーバー間で動物を受け渡すデータベース
+    implementation(libs.bundles.database)
     implementation(libs.bundles.coroutines.bukkit)
 
     // JARにバンドル
