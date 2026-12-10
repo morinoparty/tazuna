@@ -9,6 +9,7 @@
 
 package party.morino.tazuna.paper.listeners
 
+import com.destroystokyo.paper.event.entity.EntityZapEvent
 import io.papermc.paper.entity.Leashable
 import org.bukkit.GameMode
 import org.bukkit.Material
@@ -124,13 +125,19 @@ class TyingListener :
     }
 
     /**
-     * 別の種類に変わった動物 (雷に打たれた豚など) はリードだけを引き継ぐため、印も引き継ぐ
+     * 別の種類に変わった動物 (毛を刈られたムーシュルームなど) はリードだけを引き継ぐため、印も引き継ぐ
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onTransform(event: EntityTransformEvent) {
         if (!SugoiTazuna.isMarked(event.entity)) return
         event.transformedEntities.filter(::isLeashed).forEach(SugoiTazuna::mark)
     }
+
+    /**
+     * 雷に打たれた豚にも [onTransform] と同じ処理を行う。このイベントは EntityTransformEvent のリスナーには届かない
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    fun onZap(event: EntityZapEvent) = onTransform(event)
 
     /** つなげない理由を返す。つないでよい場合は null */
     private fun refusal(
