@@ -86,7 +86,6 @@ jobs:
           mkdir -p ./gradle-artifacts/junit
           mkdir -p ./gradle-artifacts/detekt
           mv ./paper/build/libs/paper-*-all.jar ./gradle-artifacts/jars/${{ env.PROJECT_NAME }}-paper-${{ env.COMMIT_SHORT_SHA }}.jar
-          mv ./velocity/build/libs/velocity-*-all.jar ./gradle-artifacts/jars/${{ env.PROJECT_NAME }}-velocity-${{ env.COMMIT_SHORT_SHA }}.jar
           # sourcesJARを除外してメインJARのみ移動
           api_jar=$(find ./api/build/libs/ -name "api-*.jar" ! -name "*-sources.jar" | head -1)
           mv "$api_jar" ./gradle-artifacts/jars/${{ env.PROJECT_NAME }}-api-${{ env.COMMIT_SHORT_SHA }}.jar
@@ -320,7 +319,6 @@ jobs:
           }
           JARS=./artifacts/gradle-artifacts/jars
           echo "paper=$(human_size "$JARS/${{ env.PROJECT_NAME }}-paper-${{ env.COMMIT_SHORT_SHA }}.jar")" >> $GITHUB_OUTPUT
-          echo "velocity=$(human_size "$JARS/${{ env.PROJECT_NAME }}-velocity-${{ env.COMMIT_SHORT_SHA }}.jar")" >> $GITHUB_OUTPUT
           echo "api=$(human_size "$JARS/${{ env.PROJECT_NAME }}-api-${{ env.COMMIT_SHORT_SHA }}.jar")" >> $GITHUB_OUTPUT
 
       - name: Get limit time
@@ -347,7 +345,6 @@ jobs:
           | Artifact | Download | Size |
           |----------|----------|------|
           | Paper | [${{ env.PROJECT_NAME }}-paper-${{ env.COMMIT_SHORT_SHA }}.jar]($JAR_DOWNLOAD_BASE/${{ env.PROJECT_NAME }}-paper-${{ env.COMMIT_SHORT_SHA }}.jar) | ${{ steps.jar-sizes.outputs.paper }} |
-          | Velocity | [${{ env.PROJECT_NAME }}-velocity-${{ env.COMMIT_SHORT_SHA }}.jar]($JAR_DOWNLOAD_BASE/${{ env.PROJECT_NAME }}-velocity-${{ env.COMMIT_SHORT_SHA }}.jar) | ${{ steps.jar-sizes.outputs.velocity }} |
           | API | [${{ env.PROJECT_NAME }}-api-${{ env.COMMIT_SHORT_SHA }}.jar]($JAR_DOWNLOAD_BASE/${{ env.PROJECT_NAME }}-api-${{ env.COMMIT_SHORT_SHA }}.jar) | ${{ steps.jar-sizes.outputs.api }} |
 
           > 📜 **Attestation**: \`gh attestation verify <jar-file> --owner morinoparty\`

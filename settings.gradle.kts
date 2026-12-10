@@ -30,5 +30,4 @@ buildCache {
 }
 include("common")
 include("paper")
-include("velocity")
 include("api")
