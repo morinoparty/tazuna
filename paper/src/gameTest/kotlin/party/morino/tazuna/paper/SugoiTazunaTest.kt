@@ -21,11 +21,11 @@ import org.junit.jupiter.api.extension.ExtendWith
 import party.morino.fukurou.awaitUntil
 import party.morino.fukurou.eventually
 import party.morino.tazuna.paper.network.ANIMAL_NAME
-import party.morino.tazuna.paper.network.AnimalState
 import party.morino.tazuna.paper.network.TazunaNetwork
 import party.morino.tazuna.paper.network.TestDatabase
 import party.morino.tazuna.paper.network.animals
 import party.morino.tazuna.paper.network.leads
+import party.morino.tazuna.paper.network.model.AnimalState
 import java.nio.ByteBuffer
 import java.util.UUID
 

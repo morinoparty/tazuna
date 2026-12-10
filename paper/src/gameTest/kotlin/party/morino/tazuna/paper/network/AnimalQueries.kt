@@ -18,32 +18,10 @@ import org.bukkit.entity.Item
 import org.bukkit.entity.LivingEntity
 import org.bukkit.entity.Tameable
 import party.morino.fukurou.server.GameServer
-import java.io.Serializable
-import java.util.UUID
+import party.morino.tazuna.paper.network.model.AnimalState
 
 /** テスト用の動物の名前。自然に湧いた動物と区別し、複製された動物も数えられるように、名前で探す */
 const val ANIMAL_NAME = "Roba"
-
-/**
- * サーバー上の動物の状態。サーバーの JVM からテストの JVM にコピーされる
- *
- * @property type 種類
- * @property uuid UUID
- * @property owner 飼い主
- * @property maxHealth 最大体力 (個体ごとに違う能力値の例)
- * @property chest 運んでいるチェストの中身
- * @property vehicle 乗っている動物の種類
- * @property leashedTo リードを持っているプレイヤーの名前。つながれていなければ null
- */
-data class AnimalState(
-    val type: String,
-    val uuid: UUID,
-    val owner: UUID?,
-    val maxHealth: Double,
-    val chest: List<String>,
-    val vehicle: String?,
-    val leashedTo: String?,
-) : Serializable
 
 /** すべてのワールドにいるテスト用の動物を、種類の順に返す */
 suspend fun GameServer.animals(): List<AnimalState> =
