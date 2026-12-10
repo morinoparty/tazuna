@@ -103,7 +103,6 @@ kotlin {
 dependencies {
     dokka(project(":common"))
     dokka(project(":paper"))
-    dokka(project(":velocity"))
     dokka(project(":api"))
 }
 
@@ -126,16 +125,16 @@ spotless {
     // （例: 2023 → 2023-2026）。新規ファイルは現在年のみ。全ファイルを対象にするため ratchet は使わない。
     val licenseHeader = rootProject.file("config/spotless/license-header.kt")
     kotlin {
-        target("api/src/**/*.kt", "common/src/**/*.kt", "paper/src/**/*.kt", "velocity/src/**/*.kt")
+        target("api/src/**/*.kt", "common/src/**/*.kt", "paper/src/**/*.kt")
         licenseHeaderFile(licenseHeader).updateYearWithLatest(true)
     }
     // Paper の PluginLoader など、Kotlin 標準ライブラリより先に動く Java のクラス
     java {
-        target("api/src/**/*.java", "common/src/**/*.java", "paper/src/**/*.java", "velocity/src/**/*.java")
+        target("api/src/**/*.java", "common/src/**/*.java", "paper/src/**/*.java")
         licenseHeaderFile(licenseHeader).updateYearWithLatest(true)
     }
     kotlinGradle {
-        target("*.gradle.kts", "api/*.gradle.kts", "common/*.gradle.kts", "paper/*.gradle.kts", "velocity/*.gradle.kts")
+        target("*.gradle.kts", "api/*.gradle.kts", "common/*.gradle.kts", "paper/*.gradle.kts")
         // .gradle.kts の最初の非ヘッダー行（build: import / settings: pluginManagement 等）を区切りとする。
         licenseHeaderFile(
             licenseHeader,
@@ -152,8 +151,6 @@ detekt {
         "common/src/main/kotlin",
         "paper/src/main/java",
         "paper/src/main/kotlin",
-        "velocity/src/main/java",
-        "velocity/src/main/kotlin",
     )
     parallel = true
     buildUponDefaultConfig = true

@@ -7,9 +7,9 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.pluginname.common
+package party.morino.tazuna.common
 
-object PluginNameCommon {
+object TazunaCommon {
     fun init() {
         // 共通初期化ロジック
     }

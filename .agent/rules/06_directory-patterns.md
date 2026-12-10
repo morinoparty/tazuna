@@ -1,11 +1,10 @@
 ## ディレクトリ配置規則
 
-- common/src/main/kotlin/party/morino/pluginname/common/ に共通コードを配置します。
-- paper/src/main/kotlin/party/morino/pluginname/paper/ にPaperプラグインのコードを配置します。
-- paper/src/main/java/party/morino/pluginname/paper/ には、Kotlin 標準ライブラリより先に読み込まれる Java のクラス (PluginLoader など) のみを配置します。
-- paper/src/test/kotlin/party/morino/pluginname/paper/ にPaperプラグインのユニットテストを配置します。
-- velocity/src/main/kotlin/party/morino/pluginname/velocity/ にVelocityプラグインのコードを配置します。
-- api/src/main/kotlin/party/morino/pluginname/api/ にAPIのインターフェースを配置します。
+- common/src/main/kotlin/party/morino/tazuna/common/ に共通コードを配置します。
+- paper/src/main/kotlin/party/morino/tazuna/paper/ にPaperプラグインのコードを配置します。
+- paper/src/main/java/party/morino/tazuna/paper/ には、Kotlin 標準ライブラリより先に読み込まれる Java のクラス (PluginLoader など) のみを配置します。
+- paper/src/test/kotlin/party/morino/tazuna/paper/ にPaperプラグインのユニットテストを配置します。
+- api/src/main/kotlin/party/morino/tazuna/api/ にAPIのインターフェースを配置します。
 - data classはそれぞれのmodelに配置します。
 - game-test/ に fukurou の in-game テストを配置します。
   - `game-test/fukurou.yml` - テストスイート (シナリオの場所と参加するプレイヤー)

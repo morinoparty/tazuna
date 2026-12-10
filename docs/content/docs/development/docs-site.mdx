@@ -97,7 +97,7 @@ AI サービスは `llms-full.txt` をインターネット経由で読み込む
 | 公開先 | ワークフロー | 配置するパス |
 |--------|-------------|-------------|
 | GitHub Pages | `deploy_docs.yml` (main への push で `docs/` が変更されたとき) | Pages の公開パス (`actions/configure-pages` の `base_path`。カスタムドメインならルート、`https://<owner>.github.io/<repo>/` なら `/<repo>`) |
-| プレビュー (S3) | `preview.yml` (プルリクエスト) | `/PluginName/<コミット SHA>/docs` |
+| プレビュー (S3) | `preview.yml` (プルリクエスト) | `/Tazuna/<コミット SHA>/docs` |
 
 ドキュメントはサイトのルート (`BASE_PATH` 直下) に配置されます。トップページ (`<BASE_PATH>/`) が `content/docs/index.mdx` で、`content/docs/introduction/getting-started.mdx` は `<BASE_PATH>/introduction/getting-started/` になります。
 MDX から別のページへリンクするときは、`[Getting Started](/introduction/getting-started)` のように `BASE_PATH` を含まないパスで書きます (`BASE_PATH` はルーターが付けます)。
@@ -105,7 +105,7 @@ MDX から別のページへリンクするときは、`[Getting Started](/intro
 サブパスに配置する場合は、ビルド時に環境変数 `BASE_PATH` を指定します。リンクやアセットの URL、検索インデックスの URL にこのパスが付きます。
 
 ```bash
-BASE_PATH=/PluginName/abc1234/docs pnpm build
+BASE_PATH=/Tazuna/abc1234/docs pnpm build
 ```
 
 ## 出力されるファイル

@@ -42,7 +42,7 @@ dependencies {
     testImplementation(libs.mock.bukkit)
 }
 
-// JAR に同梱する依存。これ以外の runtimeClasspath の外部依存は PluginNameLoader が実行時に Paper に取得させる
+// JAR に同梱する依存。これ以外の runtimeClasspath の外部依存は TazunaLoader が実行時に Paper に取得させる
 fun isBundled(
     group: String,
     version: String,
@@ -62,7 +62,7 @@ val runtimeLibraries =
             .distinct()
     }
 
-// PluginNameLoader が読み込むライブラリ一覧をリソースとして生成する
+// TazunaLoader が読み込むライブラリ一覧をリソースとして生成する
 val generatePaperLibraries by tasks.registering {
     val libraries = runtimeLibraries
     val outputDirectory = layout.buildDirectory.dir("generated/paper-libraries")
@@ -97,7 +97,7 @@ tasks {
         }
     }
     runServer {
-        minecraftVersion("26.2")
+        minecraftVersion("26.3")
     }
 }
 
@@ -106,11 +106,11 @@ sourceSets.main {
         paperPluginYaml {
             name = rootProject.name
             version = project.version.toString()
-            website = "https://github.com/morinoparty/PluginTemplateKt"
-            main = "$group.pluginname.paper.PluginName"
-            bootstrapper = "$group.pluginname.paper.PluginNameBootstrap"
-            loader = "$group.pluginname.paper.PluginNameLoader"
-            apiVersion = "26.2"
+            website = "https://github.com/morinoparty/tazuna"
+            main = "$group.tazuna.paper.Tazuna"
+            bootstrapper = "$group.tazuna.paper.TazunaBootstrap"
+            loader = "$group.tazuna.paper.TazunaLoader"
+            apiVersion = "26.3"
         }
     }
 }

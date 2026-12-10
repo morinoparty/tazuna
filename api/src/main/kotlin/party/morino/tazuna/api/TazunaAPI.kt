@@ -7,17 +7,17 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.pluginname.api
+package party.morino.tazuna.api
 
-interface PluginNameAPI {
+interface TazunaAPI {
     companion object {
-        private var instance: PluginNameAPI? = null
+        private var instance: TazunaAPI? = null
 
-        fun getInstance(): PluginNameAPI {
-            return checkNotNull(instance) { "PluginNameAPI is not initialized" }
+        fun getInstance(): TazunaAPI {
+            return checkNotNull(instance) { "TazunaAPI is not initialized" }
         }
 
-        fun setInstance(api: PluginNameAPI) {
+        fun setInstance(api: TazunaAPI) {
             instance = api
         }
     }

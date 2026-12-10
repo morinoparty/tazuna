@@ -12,8 +12,11 @@ export const Route = createRootRoute({
         meta: [
             { charSet: "utf-8" },
             { name: "viewport", content: "width=device-width, initial-scale=1" },
-            { title: "PluginName Documentation" },
-            { name: "description", content: "A Minecraft plugin" },
+            { title: "Tazuna Documentation" },
+            {
+                name: "description",
+                content: "A Paper plugin that moves animals one way between servers with a single-use lead",
+            },
         ],
         links: [
             // Tailwind のレイヤー順を先に確定させるため、app.css を tokens.css より前に読み込む

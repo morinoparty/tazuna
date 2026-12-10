@@ -1,11 +1,11 @@
 ---
 title: Getting Started
-description: テンプレートからプラグインを作成し、ビルドして動かすまでの手順
+description: Tazuna をビルドして開発サーバーで動かすまでの手順
 ---
 
 # はじめに
 
-このページでは、テンプレートから新しいプラグインを作成し、ビルドして開発サーバーで動かすまでの手順を説明します。
+このページでは、Tazuna をビルドして開発サーバーで動かすまでの手順を説明します。
 
 ## 必要環境
 
@@ -15,26 +15,6 @@ description: テンプレートからプラグインを作成し、ビルドし�
 | Node.js | 26 (CI と同じ) | ドキュメントのビルド |
 | pnpm | 10.26.1 (`docs/package.json` の `packageManager`) | ドキュメントのビルド |
 | [Task](https://taskfile.dev/) | 任意 | タスクランナー |
-
-## プロジェクト名の変更
-
-GitHub の "Use this template" ボタンからリポジトリを作成したあと、プラグイン名やパッケージ名、リポジトリの URL などを新しいプラグインのものに置き換えます。
-手順はリポジトリ直下の `TEMPLATE_SETUP.md` にまとめてあります。次のプロンプトの値を書き換えて、Claude Code などの AI エージェントに渡してください。
-
-```text
-TEMPLATE_SETUP.md の手順に従って、このリポジトリを新しいプラグイン用に初期化してください。
-
-- プラグイン名: MyPlugin
-- グループ: com.example
-- GitHub リポジトリ: example/MyPlugin
-- 説明: A home teleport plugin
-- 作者: Alice <alice@example.com>
-- Modrinth の URL: なし
-
-足りない情報や判断に迷う点があれば、推測せずに質問してください。
-```
-
-手作業で進める場合も、同じ手順に沿って置き換えてください。`TEMPLATE_SETUP.md` は初期化の最後に削除します。
 
 ## AI エージェント向け指示ファイルの生成
 
@@ -63,7 +43,7 @@ Orca で worktree を作成する場合は、この生成を Setup Script で自
 task build
 ```
 
-Paper 向けの JAR は `paper/build/libs/*-all.jar`、Velocity 向けの JAR は `velocity/build/libs/*-all.jar` に出力されます。
+プラグインの JAR は `paper/build/libs/*-all.jar` に出力されます。
 
 ## 開発サーバーの起動
 
@@ -74,7 +54,7 @@ Paper 向けの JAR は `paper/build/libs/*-all.jar`、Velocity 向けの JAR �
 task run
 ```
 
-開発サーバーの Minecraft のバージョンは `paper/build.gradle.kts` の `runServer` で指定しています (現在は 26.2)。
+開発サーバーの Minecraft のバージョンは `paper/build.gradle.kts` の `runServer` で指定しています (現在は 26.3)。
 初回起動時は、JAR に同梱していない依存ライブラリを Paper がダウンロードします。
 仕組みについては [実行時ライブラリ](/development/runtime-libraries) を参照してください。
 

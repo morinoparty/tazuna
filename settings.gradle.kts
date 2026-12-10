@@ -7,7 +7,7 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-rootProject.name = "PluginName"
+rootProject.name = "Tazuna"
 
 pluginManagement {
     repositories {
@@ -30,5 +30,4 @@ buildCache {
 }
 include("common")
 include("paper")
-include("velocity")
 include("api")

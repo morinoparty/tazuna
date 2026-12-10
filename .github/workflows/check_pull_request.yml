@@ -45,7 +45,7 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew build
 
-      # PluginNameLoader (paper-plugin.yml) のライブラリは、Paper がサーバー起動時に Maven Central のミラー (Google) から取得する。
+      # TazunaLoader (paper-plugin.yml) のライブラリは、Paper がサーバー起動時に Maven Central のミラー (Google) から取得する。
       # ミラーへの反映は Maven Central より遅れるため、未反映のバージョンが入ると起動できなくなる
       - name: Check plugin libraries are available on Paper's Maven Central mirror
         run: |
@@ -81,7 +81,7 @@ jobs:
 
       # Vite+ (vp)、Node (docs/.node-version)、pnpm (docs/package.json の packageManager) をまとめて入れ、
       # lockfile を固定したまま install する。vp check は vite.config.ts を読むので install が必要
-      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           working-directory: docs
           node-version-file: .node-version # working-directory からの相対パス
