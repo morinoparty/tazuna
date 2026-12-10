@@ -55,15 +55,15 @@ players:
 
 ## シナリオの例
 
-`game-test/scenarios/hello.json` では、プレイヤーが `/tazuna` を実行し、クライアントのログにチャット `Hello from Tazuna!` が出力されるまで最大 10 秒待ってから、スクリーンショットを撮影します。
+`game-test/scenarios/hello.json` では、プレイヤーが `/tazuna give Alice` を実行し、クライアントのログにチャット `Alice にすごい手綱を 1 個渡しました` が出力されるまで最大 10 秒待ってから、スクリーンショットを撮影します。
 コマンド名やメッセージを変更した場合は、このシナリオも合わせて変更してください。
 
 ```json
 {
-  "name": "/tazuna replies with a greeting",
+  "name": "/tazuna give hands out the item",
   "steps": [
-    { "on": "Alice", "action": "chat", "text": "/tazuna" },
-    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Hello from Tazuna!", "timeout": 10 },
+    { "on": "Alice", "action": "chat", "text": "/tazuna give Alice" },
+    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Alice にすごい手綱を 1 個渡しました", "timeout": 10 },
     { "on": "Alice", "action": "screenshot", "name": "hello" }
   ]
 }

@@ -9,18 +9,15 @@ Tazuna は、動物を別のサーバーへ移動させるための Paper プラ
 1 回限りのアイテム「すごい手綱」を使い、Velocity プロキシでつながったサーバーの間で、動物を片道で移動させます (例: `res` から `main`)。
 morinoparty の Minecraft サーバー向けに、テンプレート [PluginTemplateKt](https://github.com/morinoparty/PluginTemplateKt) から作成しています。
 
-:::note
-Tazuna は開発中です。アイテムの詳しい動作は設計中のため、このページでは基本方針だけを説明します。
-:::
-
 ## 基本方針
 
 - **1 回限り**: 「すごい手綱」は使い切りのアイテムです。
 - **片道**: 動物の移動は一方向です。
-- **アイテムに動物を保存しない**: 「すごい手綱」自体は動物のデータを持ちません。
+- **アイテムに動物を保存しない**: 「すごい手綱」自体は動物のデータを持ちません。移動中の動物は PostgreSQL に預けます。
 - **対象を設定できる**: 移動できるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
 - **Paper プラグインだけで提供する**: プロキシ用の独自プラグインは提供しません。
 
 ## はじめに
 
+サーバーに導入する手順は [導入と設定](/introduction/installation)、アイテムの挙動は [すごい手綱](/introduction/sugoi-tazuna) を参照してください。
 ビルドして開発サーバーで動かすまでの手順は [Getting Started](/introduction/getting-started) を参照してください。

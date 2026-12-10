@@ -1,0 +1,69 @@
+---
+title: Installation
+description: Tazuna を移動元と移動先のサーバーに導入し、設定する手順
+---
+
+# 導入と設定
+
+Tazuna は、動物の移動元 (例: `res`) と移動先 (例: `main`) の両方の Paper サーバーに導入します。
+プロキシにプラグインを入れる必要はありません。
+
+## 必要なもの
+
+| 項目 | 条件 |
+|------|------|
+| Paper | 26.2 以降。移動先には、移動元と同じか、それより新しいバージョンを使ってください |
+| Velocity | `velocity.toml` の `bungee-plugin-message-channel` が `true` (既定値) であること |
+| PostgreSQL | 両方のサーバーから接続できること。接続するユーザーにはテーブルの作成権限が必要です |
+
+Paper は自分のサーバー名を知らないため、Tazuna はプロキシに問い合わせて名前を確認します。
+問い合わせには参加中のプレイヤーの接続を使うので、起動後に最初のプレイヤーが参加するまで名前は分かりません。
+
+## 手順
+
+1. PostgreSQL にデータベースを作成します。テーブル (`tazuna_animal`) は、Tazuna が最初に接続したときに作成します。
+2. プラグインの JAR を両方のサーバーの `plugins/` に入れて起動します。`plugins/Tazuna/config.conf` が作成されます。
+3. 両方の `config.conf` に、同じデータベースの接続先を設定します。
+4. 移動元の `config.conf` だけに `destination` を設定します。
+5. 両方のサーバーを再起動します。設定の再読み込みコマンドはありません。
+
+## config.conf
+
+```text
+database {
+  url = "jdbc:postgresql://localhost:5432/tazuna"
+  url = ${?TAZUNA_DATABASE_URL}
+  user = "tazuna"
+  user = ${?TAZUNA_DATABASE_USER}
+  password = "tazuna"
+  password = ${?TAZUNA_DATABASE_PASSWORD}
+}
+
+destination = "main"
+destination = ${?TAZUNA_DESTINATION}
+
+target-entities = [
+  cow
+  horse
+  wolf
+]
+```
+
+| キー | 内容 |
+|------|------|
+| `database.url` | PostgreSQL の JDBC URL |
+| `database.user` / `database.password` | 接続するユーザー名とパスワード |
+| `destination` | 移動先のサーバー名。`velocity.toml` の `[servers]` に書いた名前を指定します。省略すると、そのサーバーから動物を連れ出せません (受け取ることはできます) |
+| `target-entities` | 「すごい手綱」を付けられるエンティティの種類。モブだけを指定できます。既定のファイルには、主な動物が書かれています |
+
+`${?TAZUNA_DATABASE_URL}` のような行は、その環境変数があるときだけ直前の値を上書きします。
+
+設定に誤りがある場合や、`target-entities` に存在しない種類がある場合は、原因のキーをログに出力してプラグインを無効にします。
+
+## コマンドと権限
+
+| コマンド | 権限 | 内容 |
+|---------|------|------|
+| `/tazuna give <player> [amount]` | `tazuna.command.give` (既定ではオペレーターのみ) | 「すごい手綱」を渡します。`amount` は 1 から 64 で、省略すると 1 個です |
+
+「すごい手綱」のレシピはありません。
