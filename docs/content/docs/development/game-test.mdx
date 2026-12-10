@@ -28,7 +28,7 @@ description: fukurou を使って実際の Paper サーバーとクライアン�
 
 ## 対象バージョン
 
-`paper-plugin.yml` の `apiVersion` が `26.2` のため、テスト対象は 26.2 以降のバージョンです。
+`paper-plugin.yml` の `apiVersion` が `26.3` のため、テスト対象は 26.3 以降のバージョンです。
 バージョンは `game-test-versions` ジョブで `morinoparty/fukurou/versions` アクションを使って解決し、バージョンごとにマトリクスジョブとして実行します。
 既定では Paper の `STABLE` ビルドがあるバージョンだけが対象になります。
 
@@ -36,7 +36,7 @@ description: fukurou を使って実際の Paper サーバーとクライアン�
 - uses: morinoparty/fukurou/versions@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
   id: versions
   with:
-    minecraft-version: 26.2-
+    minecraft-version: 26.3-
 ```
 
 ## テストスイート

@@ -97,7 +97,7 @@ tasks {
         }
     }
     runServer {
-        minecraftVersion("26.2")
+        minecraftVersion("26.3")
     }
 }
 
@@ -110,7 +110,7 @@ sourceSets.main {
             main = "$group.tazuna.paper.Tazuna"
             bootstrapper = "$group.tazuna.paper.TazunaBootstrap"
             loader = "$group.tazuna.paper.TazunaLoader"
-            apiVersion = "26.2"
+            apiVersion = "26.3"
         }
     }
 }

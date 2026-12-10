@@ -25,7 +25,7 @@ morinoparty の Minecraft ネットワーク向けの Paper プラグインで�
 ### プラグイン
 
 - **Kotlin** 2.5 / **Java** 25 - 言語・ツールチェーン
-- **Paper API** 26.3 - Minecraft サーバー API (`paper-plugin.yml` の `apiVersion` と開発サーバーは 26.2)
+- **Paper API** 26.3 - Minecraft サーバー API (`paper-plugin.yml` の `apiVersion` と開発サーバーも 26.3)
 - **Cloud** - コマンドフレームワーク (Incendo)
 - **Koin** - 依存性注入
 - **MCCoroutine** - Kotlin Coroutines の Minecraft 統合

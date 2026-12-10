@@ -129,7 +129,7 @@ jobs:
 
       # Vite+ (vp)、Node (docs/.node-version)、pnpm (docs/package.json の packageManager) をまとめて入れ、
       # lockfile を固定したまま docs の依存を install する。vp のバージョンは docs/pnpm-workspace.yaml の catalog から決まる
-      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
         with:
           working-directory: docs
           node-version-file: .node-version # working-directory からの相対パス
@@ -157,7 +157,7 @@ jobs:
           retention-days: 1
 
   # in-game テスト: fukurou で実際の Paper サーバーとクライアントを動かす
-  # 対象バージョンを解決する (paper-plugin.yml の apiVersion が 26.2 のため 26.2 以降。27.x が出たら上限を指定して 26.x に絞る)
+  # 対象バージョンを解決する (paper-plugin.yml の apiVersion が 26.3 のため 26.3 以降。27.x が出たら上限を指定して 26.x に絞る)
   game-test-versions:
     needs: setup
     runs-on: ubuntu-24.04
@@ -167,7 +167,7 @@ jobs:
       - uses: morinoparty/fukurou/versions@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
         id: versions
         with:
-          minecraft-version: 26.2-
+          minecraft-version: 26.3-
 
   # build-gradle が作った JAR を使い、game-test/ のシナリオを実行する (Gradle のビルドをやり直さない)
   game-test:
