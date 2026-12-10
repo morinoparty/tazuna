@@ -22,6 +22,11 @@ updates:
     directory: "/docs"
     schedule:
       interval: "weekly"
+    ignore:
+      # 16.1.0 以降はブラウザ側のコレクションに frontmatter と meta.json が含まれず、静的サイトのサイドバーとページ遷移が壊れる
+      # (ビルドと型チェックは通るため CI では検出できない)
+      - dependency-name: "fumadocs-mdx"
+        versions: [">=16.1.0"]
     groups:
       tanstack:
         patterns:

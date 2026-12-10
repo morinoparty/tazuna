@@ -37,7 +37,7 @@ export const Route = createFileRoute("/$")({
     }),
 });
 
-function Content({ path }: { path: string }) {
+function Content({ path, title, description }: { path: string; title: string; description?: string }) {
     const page = docs.getPage(path);
     if (!page) throw new Error(`unknown page: ${path}`);
 
@@ -46,9 +46,9 @@ function Content({ path }: { path: string }) {
 
     return (
         <DocsPage toc={toc} tableOfContent={{ style: "clerk" }}>
-            <DocsTitle>{page.title}</DocsTitle>
-            <DocsDescription>{page.description}</DocsDescription>
-            <PageActions path={path} title={page.title} />
+            <DocsTitle>{title}</DocsTitle>
+            <DocsDescription>{description}</DocsDescription>
+            <PageActions path={path} title={title} />
             <DocsBody>
                 <MDX components={useMDXComponents()} />
             </DocsBody>
@@ -57,12 +57,12 @@ function Content({ path }: { path: string }) {
 }
 
 function Page() {
-    const { path } = Route.useLoaderData();
+    const data = Route.useLoaderData();
 
     return (
         <DocsLayout {...baseOptions()} tree={source.getPageTree()}>
             <Suspense>
-                <Content path={path} />
+                <Content {...data} />
             </Suspense>
         </DocsLayout>
     );
