@@ -4,7 +4,6 @@
 - paper/src/main/kotlin/party/morino/tazuna/paper/ にPaperプラグインのコードを配置します。
 - paper/src/main/java/party/morino/tazuna/paper/ には、Kotlin 標準ライブラリより先に読み込まれる Java のクラス (PluginLoader など) のみを配置します。
 - paper/src/test/kotlin/party/morino/tazuna/paper/ にPaperプラグインのユニットテストを配置します。
-- velocity/src/main/kotlin/party/morino/tazuna/velocity/ にVelocityプラグインのコードを配置します。
 - api/src/main/kotlin/party/morino/tazuna/api/ にAPIのインターフェースを配置します。
 - data classはそれぞれのmodelに配置します。
 - game-test/ に fukurou の in-game テストを配置します。

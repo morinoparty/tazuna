@@ -1,12 +1,16 @@
 ## このアプリケーションの概要
-「Tazuna」という、Minecraftのプラグインです。1 回使い切りのアイテム「すごい手綱」で、動物をサーバー間で一方通行に移動させます。Paper 向けのマルチモジュール構成です。
+「Tazuna」という、Minecraftのプラグインです。1 回使い切りのアイテム「すごい手綱」で、動物をサーバー間で一方通行に移動させます (例: res → main)。Paper 向けのマルチモジュール構成です。
+
+- プロキシ配下の Paper サーバーで動作します。配布するのは Paper プラグインだけで、プロキシ側の専用プラグインは作りません。
+- アイテム自体には動物のデータを保存しません (ステートレス)。
+- 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
+- 外部ストア (Redis や Postgres) は、ストアなしの設計では実現できない場合に限り使用します。
 
 ## 主な技術スタック
 
 ### プラグイン
 - Kotlin (言語) / Java 25 (ツールチェーン)
 - PaperMC (MinecraftプラグインAPI)
-- Velocity (MinecraftプロキシAPI)
 - Koin (依存性注入)
 - Cloud (コマンドフレームワーク)
 - MCCoroutine (非同期処理)
@@ -30,7 +34,6 @@
 - Chlorophyll (`@morinoparty/chlorophyll-react`, morinoparty のデザインシステム。トークンは Panda CSS のプリセットから利用する)
 
 ## モジュール構成
-- `common` - Paper/Velocity共通コード
+- `common` - モジュール間で共有するコード
 - `paper` - Paper (Bukkit) プラグイン
-- `velocity` - Velocity プロキシプラグイン
 - `api` - 外部プラグイン向け公開API
