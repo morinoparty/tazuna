@@ -1,14 +1,21 @@
-# PluginTemplateKt
+# Tazuna
 
-morinoparty の Minecraft プラグインテンプレートです。Paper / Velocity 両対応のマルチモジュール構成になっています。
+morinoparty の Minecraft ネットワーク向けの Paper プラグインです。
+1 回使い切りのアイテム「すごい手綱」で、動物を別のサーバーへ一方通行で移動させます (例: res → main)。
+
+> [!NOTE]
+> 現在開発中です。アイテムの詳しい挙動は設計中のため、ここでは方針だけを説明します。
+
+- 同じプロキシに接続された Paper サーバー間での移動を対象とします。導入するのは Paper プラグインだけで、プロキシ側に専用のプラグインは必要ありません。
+- アイテム自体には動物のデータを保存しません。
+- 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
 
 ## モジュール構成
 
 | モジュール | 説明 |
 |-----------|------|
-| `common` | Paper/Velocity 共通コード |
+| `common` | モジュール間で共有するコード |
 | `paper` | Paper (Bukkit) プラグイン |
-| `velocity` | Velocity プロキシプラグイン |
 | `api` | 外部プラグイン向け公開 API |
 
 ## 技術スタック
@@ -17,14 +24,13 @@ morinoparty の Minecraft プラグインテンプレートです。Paper / Velo
 
 ### プラグイン
 
-- **Kotlin** 2.4 / **Java** 25 - 言語・ツールチェーン
+- **Kotlin** 2.5 / **Java** 25 - 言語・ツールチェーン
 - **Paper API** 26.3 - Minecraft サーバー API (`paper-plugin.yml` の `apiVersion` と開発サーバーは 26.2)
-- **Velocity API** 4.3 - Minecraft プロキシ API
 - **Cloud** - コマンドフレームワーク (Incendo)
 - **Koin** - 依存性注入
 - **MCCoroutine** - Kotlin Coroutines の Minecraft 統合
 - **kotlinx.serialization** - シリアライズ
-- **Shadow** / **run-paper** / **resource-factory** - JAR 生成・開発サーバー・`paper-plugin.yml` / `velocity-plugin.json` の生成
+- **Shadow** / **run-paper** / **resource-factory** - JAR 生成・開発サーバー・`paper-plugin.yml` の生成
 
 ### テスト・品質管理
 
@@ -48,31 +54,7 @@ morinoparty の Minecraft プラグインテンプレートです。Paper / Velo
 
 ## セットアップ
 
-### 1. テンプレートからリポジトリを作成
-
-GitHub の "Use this template" ボタンからリポジトリを作成するか、クローンしてください。
-
-### 2. テンプレートの初期化
-
-プラグイン名やパッケージ名、リポジトリの URL などを、新しいプラグインのものに置き換えます。
-手順は [`TEMPLATE_SETUP.md`](TEMPLATE_SETUP.md) にまとめてあります。次のプロンプトの値を書き換えて、Claude Code などの AI エージェントに渡してください。
-
-```text
-TEMPLATE_SETUP.md の手順に従って、このリポジトリを新しいプラグイン用に初期化してください。
-
-- プラグイン名: MyPlugin
-- グループ: com.example
-- GitHub リポジトリ: example/MyPlugin
-- 説明: A home teleport plugin
-- 作者: Alice <alice@example.com>
-- Modrinth の URL: なし
-
-足りない情報や判断に迷う点があれば、推測せずに質問してください。
-```
-
-手作業で進める場合も、`TEMPLATE_SETUP.md` の手順に沿って置き換えてください。このファイルは初期化の最後に削除します。
-
-### 3. AI エージェント向け指示ファイルの生成
+### 1. AI エージェント向け指示ファイルの生成
 
 `CLAUDE.md` / `AGENTS.md` は `.agent/rules/` から生成されるファイルで、git には含めていません (`.gitignore` 済み)。
 クローン直後や新しい worktree を作成した直後、`.agent/rules/` を編集したあとに生成してください。
@@ -88,7 +70,7 @@ task agent
 [Orca](https://github.com/stablyai/orca) で worktree を作成する場合は、リポジトリ設定の Setup Script でこの生成を自動化できます。
 詳しくはドキュメントの「Orca のセットアップ」(`docs/content/docs/development/orca-setup.mdx`) を参照してください。
 
-### 4. ビルド
+### 2. ビルド
 
 ```bash
 # Gradle ビルド (ユニットテストも実行される)
@@ -101,9 +83,9 @@ task agent
 task build
 ```
 
-Paper 向けの JAR は `paper/build/libs/*-all.jar`、Velocity 向けの JAR は `velocity/build/libs/*-all.jar` に出力されます。
+プラグインの JAR は `paper/build/libs/*-all.jar` に出力されます。
 
-### 5. 開発サーバー起動
+### 3. 開発サーバー起動
 
 ```bash
 # Paper テストサーバー
@@ -113,7 +95,7 @@ Paper 向けの JAR は `paper/build/libs/*-all.jar`、Velocity 向けの JAR �
 task run
 ```
 
-### 6. ドキュメント開発
+### 4. ドキュメント開発
 
 `docs/` は単独の pnpm プロジェクトです (Fumadocs + TanStack Start + Vite+)。
 
@@ -133,7 +115,7 @@ task docs:build   # pnpm install + pnpm build
 ```
 
 ドキュメントはサイトのルート (`BASE_PATH` 直下) に配置され、トップページがそのままドキュメントの最初のページになります。
-サブパスに配置する場合は `BASE_PATH` を指定してビルドします (例: `BASE_PATH=/PluginName/abc1234/docs pnpm build`)。
+サブパスに配置する場合は `BASE_PATH` を指定してビルドします (例: `BASE_PATH=/Tazuna/abc1234/docs pnpm build`)。
 Dokka の API ドキュメントは `./gradlew dokkaGenerate` で `docs/public/dokka` に出力され、ビルド時に `docs/out/dokka` にコピーされます。
 
 ## Task コマンド一覧
@@ -159,11 +141,10 @@ Dokka の API ドキュメントは `./gradlew dokkaGenerate` で `docs/public/d
 | `BuildConstants.VERSION` | `gradle.properties` の `version` | ログ出力やバージョン表示など |
 
 `const val` なので、アノテーション引数のようにコンパイル時定数が必要な場所でもそのまま使えます。
-なお、Velocity の `velocity-plugin.json` は kapt (`@Plugin` アノテーション) ではなく、`velocity/build.gradle.kts` の `velocityPluginJson` (resource-factory) で生成しています。
 
 ## 実行時ライブラリ
 
-Paper 向けの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`PluginNameLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 1MB)。
+プラグインの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`TazunaLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 1MB)。
 取得するライブラリの一覧 (`paper-libraries.txt`) はビルド時に `runtimeClasspath` から自動生成されます。
 `party.morino` のモジュールと `-SNAPSHOT` 版 (cloud など) のみ JAR に同梱します。条件は `paper/build.gradle.kts` の `isBundled` で変更できます。
 
