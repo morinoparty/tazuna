@@ -17,6 +17,7 @@ import org.bukkit.plugin.java.JavaPlugin
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.incendo.cloud.paper.PaperCommandManager
 import party.morino.tazuna.paper.commands.GiveCommand
+import party.morino.tazuna.paper.compat.MoripaBallEnchantments
 
 @Suppress("unused", "UnstableApiUsage")
 class TazunaBootstrap : PluginBootstrap {
@@ -30,6 +31,7 @@ class TazunaBootstrap : PluginBootstrap {
                 .buildBootstrapped(context)
 
         GiveCommand(commandManager).register()
+        MoripaBallEnchantments.register(context)
     }
 
     override fun createPlugin(context: PluginProviderContext): JavaPlugin {
