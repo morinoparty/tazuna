@@ -57,8 +57,3 @@ fun isBundled(
 
 Paper が参照する Maven Central のミラー (`maven-central.storage-download.googleapis.com`) は、Maven Central 本体より反映が遅れることがあります。
 未反映のバージョンを指定するとサーバーが起動できなくなるため、`check_pull_request.yml` で `paper-libraries.txt` の全ライブラリがミラーに存在するかを確認しています。
-
-## Velocity について
-
-Velocity には Paper の `PluginLoader` に相当する仕組みがないため、Velocity 向けの JAR では従来どおり依存を同梱しています。
-ただし Kotlin 標準ライブラリ、kotlinx-coroutines、kotlinx-serialization は、サーバーに導入された Kotlin 言語プラグインなどから提供される前提で除外しています。
