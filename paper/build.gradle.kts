@@ -105,6 +105,35 @@ tasks {
     }
 }
 
+// 実際のサーバーとクライアントで動かすテスト。時間がかかるため build / check には含めず、`:paper:gameTest` で実行する
+testing.suites.register<JvmTestSuite>("gameTest") {
+    useJUnitJupiter(libs.versions.junit)
+    dependencies {
+        implementation(libs.fukurou)
+        // サーバー上で実行するコードが Bukkit API を使う
+        implementation(libs.paper.api)
+        // 預けられた動物の数を数えるために、テストからもデータベースに接続する
+        runtimeOnly(libs.postgresql)
+    }
+    targets.configureEach {
+        testTask.configure {
+            // サーバーに入れるのは、配布するものと同じ JAR
+            val pluginJar = tasks.shadowJar.flatMap { it.archiveFile }
+            inputs.file(pluginJar).withPropertyName("pluginUnderTest")
+            jvmArgumentProviders.add(
+                CommandLineArgumentProvider { listOf("-Dfukurou.plugin.tazuna=${pluginJar.get().asFile.absolutePath}") },
+            )
+            // -Pfukurou.acceptEula=true などの設定をテストの JVM に渡す
+            val settings = providers.gradlePropertiesPrefixedBy("fukurou.")
+            jvmArgumentProviders.add(CommandLineArgumentProvider { settings.get().map { (key, value) -> "-D$key=$value" } })
+            // サーバーを共有するため、1 つの JVM で必ず毎回実行する
+            maxParallelForks = 1
+            outputs.upToDateWhen { false }
+            outputs.cacheIf { false }
+        }
+    }
+}
+
 sourceSets.main {
     resourceFactory {
         paperPluginYaml {
