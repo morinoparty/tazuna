@@ -20,7 +20,7 @@
 
 ### テスト
 - JUnit Jupiter / MockK / MockBukkit / koin-test (ユニットテスト, `paper/src/test/`)
-- [fukurou](https://github.com/morinoparty/fukurou) (実際の Paper サーバーとクライアントで動かす in-game テスト, `game-test/`。`.github/workflows/preview.yml` で PR ごとに実行される)
+- [fukurou](https://github.com/morinoparty/fukurou) (実際のプロキシ・Paper サーバー 2 台・クライアント・PostgreSQL で動かす in-game テスト, `paper/src/gameTest/`。`.github/workflows/preview.yml` で PR ごとに実行される)
 
 ### 品質管理
 - ktlint (フォーマット, `task check` で `ktlintFormat` を実行)
