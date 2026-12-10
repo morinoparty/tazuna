@@ -164,6 +164,11 @@ jobs:
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
+      # fukurou v3.0.0-rc.1 の versions アクションは、ワークスペースに Gradle のファイルがないとキャッシュの復元で失敗する
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - uses: morinoparty/fukurou/versions@d96a7c40ad5b23eb3d7349eaeab6f5f0d661ca65 # v3.0.0-rc.1
         id: versions
         with:
