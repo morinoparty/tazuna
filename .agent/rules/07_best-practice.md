@@ -5,7 +5,7 @@
 
 ## 依存ライブラリ
 - 依存ライブラリは `gradle/libs.versions.toml` に追加してください。
-- paper モジュールの外部依存は JAR に同梱せず、`PluginNameLoader` が実行時に Paper に取得させます (同梱されるのは common / api と SNAPSHOT 版のみ)。そのため、追加するライブラリは Paper が参照する Maven Central のミラーから取得できるものにしてください。
+- paper モジュールの外部依存は JAR に同梱せず、`TazunaLoader` が実行時に Paper に取得させます (同梱されるのは common / api と SNAPSHOT 版のみ)。そのため、追加するライブラリは Paper が参照する Maven Central のミラーから取得できるものにしてください。
 
 ## Test
 - テストの数については、あまり大量にせず、メソッドの主要な分岐点をカバーする程度に留めることが推奨されます。

@@ -23,7 +23,7 @@ dependencies {
 // ビルド時の値 (プラグインのバージョン) を Kotlin の const val として生成する。
 // Gradle 側の値を BuildConstants.kt に書き出し、コードからコンパイル時定数として参照できるようにする。
 // パッケージ名を変更した場合はこの basePackage も合わせて変更すること。
-val basePackage = "party.morino.pluginname"
+val basePackage = "party.morino.tazuna"
 val buildConstantsDir = layout.buildDirectory.dir("generated/sources/buildConstants/kotlin/main")
 
 val generateBuildConstants by tasks.registering {

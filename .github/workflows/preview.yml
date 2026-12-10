@@ -18,7 +18,7 @@ env:
   S3_UPLOAD_BUCKET: ${{ secrets.MORINOPARTY_CI_S3_UPLOAD_BUCKET }}
   S3_ENDPOINT: ${{ secrets.MORINOPARTY_CI_S3_ENDPOINT }}
   S3_PUBLIC_URL: ${{ secrets.MORINOPARTY_CI_S3_PUBLIC_URL }}
-  PROJECT_NAME: PluginName
+  PROJECT_NAME: Tazuna
 
 jobs:
   # 共通の前処理：コミットSHAを取得

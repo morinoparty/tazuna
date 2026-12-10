@@ -7,7 +7,7 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.pluginname.paper;
+package party.morino.tazuna.paper;
 
 import io.papermc.paper.plugin.loader.PluginClasspathBuilder;
 import io.papermc.paper.plugin.loader.PluginLoader;
@@ -24,13 +24,13 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * PluginName のローダークラス。
+ * Tazuna のローダークラス。
  * ビルド時に生成したライブラリ一覧 (JAR に同梱していない依存) を Paper に取得させる。
  *
  * Kotlin 標準ライブラリ自体もここで取得するため、このクラスは Kotlin ではなく Java で記述する。
  */
 @SuppressWarnings("unused")
-public class PluginNameLoader implements PluginLoader {
+public class TazunaLoader implements PluginLoader {
     // paper/build.gradle.kts の generatePaperLibraries タスクが生成するリソース
     private static final String LIBRARIES_RESOURCE = "paper-libraries.txt";
 

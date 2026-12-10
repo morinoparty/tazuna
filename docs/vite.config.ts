@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
 
-// プレビュー環境では /PluginName/<sha>/docs のようなサブパスに配置される (CI が BASE_PATH を渡す)
+// プレビュー環境では /Tazuna/<sha>/docs のようなサブパスに配置される (CI が BASE_PATH を渡す)
 // Vite の base から TanStack Router の basepath も導出される
 const basePath = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
 

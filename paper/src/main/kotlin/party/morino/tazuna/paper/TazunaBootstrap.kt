@@ -7,7 +7,7 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.pluginname.paper
+package party.morino.tazuna.paper
 
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import io.papermc.paper.plugin.bootstrap.BootstrapContext
@@ -16,10 +16,10 @@ import io.papermc.paper.plugin.bootstrap.PluginProviderContext
 import org.bukkit.plugin.java.JavaPlugin
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.incendo.cloud.paper.PaperCommandManager
-import party.morino.pluginname.paper.commands.ExampleCommand
+import party.morino.tazuna.paper.commands.ExampleCommand
 
 @Suppress("unused", "UnstableApiUsage")
-class PluginNameBootstrap : PluginBootstrap {
+class TazunaBootstrap : PluginBootstrap {
 
     override fun bootstrap(context: BootstrapContext) {
         val commandManager: PaperCommandManager<CommandSourceStack> =
@@ -32,6 +32,6 @@ class PluginNameBootstrap : PluginBootstrap {
     }
 
     override fun createPlugin(context: PluginProviderContext): JavaPlugin {
-        return PluginName()
+        return Tazuna()
     }
 }

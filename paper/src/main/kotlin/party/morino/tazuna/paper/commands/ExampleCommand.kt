@@ -7,7 +7,7 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.pluginname.paper.commands
+package party.morino.tazuna.paper.commands
 
 import io.papermc.paper.command.brigadier.CommandSourceStack
 import net.kyori.adventure.text.Component
@@ -17,9 +17,9 @@ class ExampleCommand(
     private val commandManager: PaperCommandManager<CommandSourceStack>,
 ) {
     fun register() {
-        val command = commandManager.commandBuilder("pluginname")
+        val command = commandManager.commandBuilder("tazuna")
             .handler { ctx ->
-                ctx.sender().sender.sendMessage(Component.text("Hello from PluginName!"))
+                ctx.sender().sender.sendMessage(Component.text("Hello from Tazuna!"))
             }
             .build()
 
