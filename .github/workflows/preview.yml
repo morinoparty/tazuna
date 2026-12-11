@@ -164,7 +164,7 @@ jobs:
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
-      - uses: morinoparty/fukurou/versions@43a2496807348ed80c683043b0ab30cf3a28eb5a # v3.0.0-rc.2
+      - uses: morinoparty/fukurou/versions@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         id: versions
         with:
           minecraft-version: 26.3-
@@ -199,7 +199,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: morinoparty/fukurou@43a2496807348ed80c683043b0ab30cf3a28eb5a # v3.0.0-rc.2
+      - uses: morinoparty/fukurou@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         with:
           accept-eula: "true" # Minecraft EULA に同意する: https://aka.ms/MinecraftEULA
           minecraft-version: ${{ matrix.minecraft-version }}
@@ -213,7 +213,7 @@ jobs:
     if: ${{ !cancelled() && needs.build-gradle.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
-      - uses: morinoparty/fukurou/ui@43a2496807348ed80c683043b0ab30cf3a28eb5a # v3.0.0-rc.2
+      - uses: morinoparty/fukurou/ui@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         with:
           upload: "false"
           retention-days: "1"
