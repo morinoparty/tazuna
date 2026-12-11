@@ -30,6 +30,7 @@ import party.morino.tazuna.paper.network.ANIMAL_NAME
 import party.morino.tazuna.paper.network.TazunaNetwork
 import party.morino.tazuna.paper.network.TestDatabase
 import party.morino.tazuna.paper.network.animals
+import party.morino.tazuna.paper.network.buriedAnimals
 import party.morino.tazuna.paper.network.clear
 import party.morino.tazuna.paper.network.distanceTo
 import party.morino.tazuna.paper.network.findByUuid
@@ -194,6 +195,55 @@ class SugoiTazunaTest {
     }
 
     @Test
+    @DisplayName("A large animal does not arrive inside the walls next to the player")
+    suspend fun `beside walls`(network: TazunaNetwork) {
+        // 2 つの壁の角に体を付けて立つ。ラクダをプレイヤーと同じ位置に出すと、頭が壁に埋まる
+        network.main.fill(BlockPos(11, -60, 7), BlockPos(11, -56, 11), "minecraft:stone")
+        network.main.fill(BlockPos(7, -60, 11), BlockPos(11, -56, 11), "minecraft:stone")
+        network.standOnMain(10.7, -60.0, 10.7)
+        network.summon("camel")
+        val camel = network.tie("camel")
+        network.assertMovesToMain(camel)
+        network.assertUnharmedOnMain(camel)
+    }
+
+    @Test
+    @DisplayName("An animal waits until there is enough room for it")
+    suspend fun `narrow room`(network: TazunaNetwork) {
+        val (low, high) = BlockPos(19, -60, 19) to BlockPos(21, -57, 21)
+        // 幅 1 ブロック、高さ 2 ブロックの部屋
+        network.main.fill(low, high, "minecraft:glass")
+        network.main.fill(BlockPos(20, -60, 20), BlockPos(20, -59, 20), "minecraft:air")
+        network.standOnMain(20.5, -60.0, 20.5)
+        network.summon("camel")
+        val camel = network.tie("camel")
+        network.alice.switchTo("main")
+        network.assertWaits("no-room")
+
+        network.main.fill(low, high, "minecraft:air")
+        network.assertArrivesUnharmed(camel)
+        network.alice.screenshotAnimals("arrived")
+    }
+
+    @Test
+    @DisplayName("An animal waits until the player is near the ground")
+    suspend fun `in the air`(network: TazunaNetwork) {
+        // 重力をなくして、空中に留まる
+        network.alice.switchTo("main")
+        network.main.command("attribute Alice minecraft:gravity base set 0")
+        network.alice.teleport(0.5, -40.0, 0.5)
+        network.alice.switchTo("res")
+        network.summon("cow")
+        val cow = network.tie("cow")
+        network.alice.switchTo("main")
+        network.assertWaits("in-the-air")
+
+        network.alice.teleport(0.5, -60.0, 0.5)
+        network.main.command("attribute Alice minecraft:gravity base reset")
+        network.assertArrivesUnharmed(cow)
+    }
+
+    @Test
     @DisplayName("Animals only move from res to main")
     suspend fun `one way`(network: TazunaNetwork) {
         network.summon("cow")
@@ -345,6 +395,37 @@ class SugoiTazunaTest {
         assertEquals(0, res.leads(), "leads on res")
         tied.forEach { assertTrue(main.distanceTo(alice.name, it.uuid) < 3, "${it.type} is not next to Alice") }
         alice.screenshotAnimals("$name-arrived")
+    }
+
+    /** 次に main へ移動したときに現れる場所を決めて、res に戻る */
+    private suspend fun TazunaNetwork.standOnMain(
+        x: Double,
+        y: Double,
+        z: Double,
+    ) {
+        alice.switchTo("main")
+        alice.teleport(x, y, z)
+        alice.switchTo("res")
+    }
+
+    /** 到着を調べる間隔 (1 秒) より長く待っても、動物が現れず、預けられたままになることを確かめる */
+    private suspend fun TazunaNetwork.assertWaits(name: String) {
+        main.awaitTicks(60)
+        alice.screenshot(name)
+        assertEquals(emptyList<AnimalState>(), main.animals(), "animals on main")
+        assertEquals(1, TestDatabase.count(), "stored animals")
+    }
+
+    private suspend fun TazunaNetwork.assertArrivesUnharmed(tied: List<AnimalState>) {
+        awaitUntil("the animal has arrived on main") { main.animals().isNotEmpty() && TestDatabase.count() == 0 }
+        assertUnharmedOnMain(tied)
+    }
+
+    /** 窒息や落下のダメージを受ける時間が過ぎても、動物が変わらず、ブロックに埋まっていないことを確かめる */
+    private suspend fun TazunaNetwork.assertUnharmedOnMain(tied: List<AnimalState>) {
+        main.awaitTicks(60)
+        assertEquals(tied.map { it.copy(leashedTo = null) }, main.animals())
+        assertEquals(0, main.buriedAnimals(), "animals inside blocks")
     }
 
     /** 到着を調べる間隔 (1 秒) より長く待っても、[server] の動物が増えないことを確かめる */

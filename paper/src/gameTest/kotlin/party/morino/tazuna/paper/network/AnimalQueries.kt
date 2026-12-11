@@ -82,6 +82,14 @@ suspend fun GameServer.moveAnimals(
     }
 }
 
+/** ブロックに重なっているテスト用の動物の数 */
+suspend fun GameServer.buriedAnimals(): Int =
+    run {
+        val world = Bukkit.getWorlds().first()
+        // 床や壁に触れているだけの動物を数えないように、少し縮める
+        world.livingEntities.count { it.customName() == Component.text(ANIMAL_NAME) && world.hasCollisionsIn(it.boundingBox.expand(-0.02)) }
+    }
+
 /** プレイヤー以外のエンティティと、プレイヤーの持ち物をすべて消す */
 suspend fun GameServer.clear() =
     run {
@@ -104,6 +112,8 @@ private val CHANGED_BY_MOVING =
         "fall_distance",
         "Air",
         "Spigot.ticksLived",
+        // 馬やラクダは、ときどき足元の草を食べる
+        "EatingHaystack",
         // 到着した動物が自然に消えないように、Tazuna が変える
         "PersistenceRequired",
         // 並び順が変わるため、AnimalState.attributes で比べる

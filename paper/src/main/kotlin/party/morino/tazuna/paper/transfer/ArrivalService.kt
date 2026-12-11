@@ -9,6 +9,8 @@
 
 package party.morino.tazuna.paper.transfer
 
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -98,7 +100,7 @@ class ArrivalService : KoinComponent {
         return result.join()
     }
 
-    /** プレイヤーの位置に動物を出現させる。出現したら true を返す */
+    /** プレイヤーのそばに動物を出現させる。出現したら true を返し、安全な場所がなければ預けたままにして次の機会を待つ */
     private fun spawn(
         id: Long,
         animal: StoredAnimal,
@@ -108,11 +110,16 @@ class ArrivalService : KoinComponent {
         val player = plugin.server.getPlayer(animal.player)?.takeUnless { it.isDead } ?: return false
         val entity =
             runCatching {
-                Bukkit
-                    .getUnsafe()
-                    .deserializeEntity(animal.data, player.world, true, true)
-                    .also(::settle)
-                    .also { check(it.spawnAt(player.location)) { "The server refused to spawn ${it.type} ${it.uniqueId}" } }
+                val entity = Bukkit.getUnsafe().deserializeEntity(animal.data, player.world, true, true)
+                settle(entity)
+                val spot = ArrivalSpot.find(entity, player.location)
+                if (spot == null) {
+                    // 調べるたびに送り直すので、待っている間は表示され続ける
+                    player.sendActionBar(NO_ROOM)
+                    return false
+                }
+                check(entity.spawnAt(spot)) { "The server refused to spawn ${entity.type} ${entity.uniqueId}" }
+                entity
             }.getOrElse {
                 broken += id
                 plugin.logger.log(Level.SEVERE, "Failed to spawn stored animal $id of ${player.name}, not retrying until restart", it)
@@ -141,5 +148,6 @@ class ArrivalService : KoinComponent {
 
     private companion object {
         const val POLL_INTERVAL_TICKS = 20L
+        val NO_ROOM = Component.text("動物が出られる場所がありません。広い地面に移動してください。", NamedTextColor.YELLOW)
     }
 }
