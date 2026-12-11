@@ -39,37 +39,37 @@ class TranslationsTest {
     @DisplayName("Text follows the player's language, and other languages use the default")
     fun followsLocale() {
         load()
-        assertEquals("すごい手綱", text(Locale.JAPAN))
-        assertEquals("Sugoi Tazuna", text(Locale.US))
-        assertEquals("Sugoi Tazuna", text(Locale.UK))
-        assertEquals("すごい手綱", text(Locale.FRANCE))
-        assertEquals("すごい手綱", text(Locale.ROOT))
+        assertEquals("この動物は、もうつながれています。", text(Locale.JAPAN))
+        assertEquals("This animal is already on a lead.", text(Locale.US))
+        assertEquals("This animal is already on a lead.", text(Locale.UK))
+        assertEquals("この動物は、もうつながれています。", text(Locale.FRANCE))
+        assertEquals("この動物は、もうつながれています。", text(Locale.ROOT))
     }
 
     @Test
     @DisplayName("The default language can be changed, and an unknown one is replaced")
     fun defaultLocale() {
         load("en_US")
-        assertEquals("Sugoi Tazuna", text(Locale.FRANCE))
+        assertEquals("This animal is already on a lead.", text(Locale.FRANCE))
         translations?.unload()
         load("xx_XX")
-        assertEquals("すごい手綱", text(Locale.FRANCE))
+        assertEquals("この動物は、もうつながれています。", text(Locale.FRANCE))
     }
 
     @Test
     @DisplayName("Files in the plugin folder override single keys and add languages")
     fun overrides() {
-        directory.resolve("en_US.properties").writeText("tazuna.item.name=<red>Magic Lead")
-        directory.resolve("fr_FR.properties").writeText("tazuna.item.name=Laisse")
+        directory.resolve("en_US.properties").writeText("tazuna.refusal.already_leashed=<red>Magic Lead")
+        directory.resolve("fr_FR.properties").writeText("tazuna.refusal.already_leashed=Laisse")
         // 壊れたファイルや名前の違うファイルは、ほかの翻訳に影響しない
-        directory.resolve("ja_JP.properties").writeText("tazuna.item.name=\\uZZZZ")
-        directory.resolve("messages.properties").writeText("tazuna.item.name=x")
+        directory.resolve("ja_JP.properties").writeText("tazuna.refusal.already_leashed=\\uZZZZ")
+        directory.resolve("messages.properties").writeText("tazuna.refusal.already_leashed=x")
         load()
         assertEquals("Magic Lead", text(Locale.US))
-        assertEquals("This animal is already on a lead.", text(Locale.US, "tazuna.refusal.already_leashed"))
+        assertEquals("Still checking the server name. Wait a moment and try again.", text(Locale.US, "tazuna.refusal.not_ready"))
         assertEquals("Laisse", text(Locale.FRANCE))
-        assertEquals("この動物は、もうつながれています。", text(Locale.FRANCE, "tazuna.refusal.already_leashed"))
-        assertEquals("すごい手綱", text(Locale.JAPAN))
+        assertEquals("サーバー名を確認しています。少し待ってから、もう一度試してください。", text(Locale.FRANCE, "tazuna.refusal.not_ready"))
+        assertEquals("この動物は、もうつながれています。", text(Locale.JAPAN))
     }
 
     @Test
@@ -78,7 +78,7 @@ class TranslationsTest {
         load()
         val message =
             Component.translatable("tazuna.command.give.success", Argument.string("player", "<red>Alice"), Argument.numeric("amount", 3))
-        assertEquals("Gave 3 Sugoi Tazuna to <red>Alice.", plain(GlobalTranslator.render(message, Locale.US)))
+        assertEquals("Gave 3 すごい手綱 to <red>Alice.", plain(GlobalTranslator.render(message, Locale.US)))
         assertEquals(NamedTextColor.RED, GlobalTranslator.render(Component.translatable("tazuna.refusal.not_target"), Locale.US).color())
     }
 
@@ -106,7 +106,7 @@ class TranslationsTest {
 
     private fun text(
         locale: Locale,
-        key: String = "tazuna.item.name",
+        key: String = "tazuna.refusal.already_leashed",
     ) = plain(GlobalTranslator.render(Component.translatable(key), locale))
 
     private fun plain(component: Component) = PlainTextComponentSerializer.plainText().serialize(component)

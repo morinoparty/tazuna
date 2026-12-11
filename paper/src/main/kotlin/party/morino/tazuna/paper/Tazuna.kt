@@ -18,7 +18,6 @@ import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
 import party.morino.tazuna.paper.config.ConfigLoader
 import party.morino.tazuna.paper.config.model.TazunaConfig
-import party.morino.tazuna.paper.listeners.ItemLanguageListener
 import party.morino.tazuna.paper.listeners.TyingListener
 import party.morino.tazuna.paper.network.ServerName
 import party.morino.tazuna.paper.transfer.AnimalStore
@@ -41,7 +40,7 @@ open class Tazuna :
         setupKoin(config)
         get<Translations>().load()
         get<ServerName>().registerChannels()
-        listOf(get<ServerName>(), TyingListener(), ItemLanguageListener(), get<DepartureService>())
+        listOf(get<ServerName>(), TyingListener(), get<DepartureService>())
             .forEach { server.pluginManager.registerEvents(it, this) }
         get<ArrivalService>().start()
         started = true

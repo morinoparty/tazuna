@@ -10,7 +10,6 @@
 package party.morino.tazuna.paper.network
 
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.Material
@@ -69,14 +68,6 @@ suspend fun GameServer.sugoiTazuna(): Int =
             .map { it.itemStack }
             .filter { it.persistentDataContainer.has(NamespacedKey("tazuna", "sugoi_tazuna")) }
             .sumOf { it.amount }
-    }
-
-/** [player] の持ち物の名前と数 */
-suspend fun GameServer.itemNames(player: String): List<Pair<String, Int>> =
-    run {
-        Bukkit.getPlayerExact(player)!!.inventory.contents.filterNotNull().map {
-            PlainTextComponentSerializer.plainText().serialize(it.effectiveName()) to it.amount
-        }
     }
 
 /** すべてのテスト用の動物を、つないだまま動かす。[spacing] を指定すると、横に並べる */

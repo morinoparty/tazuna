@@ -37,7 +37,7 @@ class GiveCommand(
                     val player = context.get<Player>("player")
                     val amount = context.getOrDefault("amount", 1)
                     // 持ち物に入りきらない分は足元に落ちる
-                    player.give(SugoiTazuna.create(player.locale(), amount))
+                    player.give(SugoiTazuna.create(amount))
                     context.sender().sender.sendTranslated(
                         "tazuna.command.give.success",
                         Argument.string("player", player.name),

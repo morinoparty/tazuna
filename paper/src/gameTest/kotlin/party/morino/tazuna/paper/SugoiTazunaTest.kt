@@ -23,7 +23,6 @@ import org.junit.jupiter.api.extension.ExtendWith
 import party.morino.fukurou.awaitUntil
 import party.morino.fukurou.eventually
 import party.morino.fukurou.pause
-import party.morino.fukurou.player.KeySym
 import party.morino.fukurou.player.Player
 import party.morino.fukurou.server.GameServer
 import party.morino.fukurou.world.BlockPos
@@ -35,7 +34,6 @@ import party.morino.tazuna.paper.network.buriedAnimals
 import party.morino.tazuna.paper.network.clear
 import party.morino.tazuna.paper.network.distanceTo
 import party.morino.tazuna.paper.network.findByUuid
-import party.morino.tazuna.paper.network.itemNames
 import party.morino.tazuna.paper.network.leads
 import party.morino.tazuna.paper.network.model.AnimalState
 import party.morino.tazuna.paper.network.moveAnimals
@@ -93,33 +91,20 @@ class SugoiTazunaTest {
         network.summon("villager")
         network.rightClickWithSugoiTazuna()
 
-        network.alice.awaitChat(Regex("You cannot use the Sugoi Tazuna on this\\."))
+        network.alice.awaitChat(Regex("You cannot use this item on that\\."))
         network.alice.screenshot("refused")
         assertEquals(listOf<String?>(null), network.res.animals().map { it.leashedTo })
         assertEquals(1, network.res.leads())
     }
 
     @Test
-    @DisplayName("Messages and the item follow the language of each player")
+    @DisplayName("Messages follow the language of each player")
     suspend fun languages(network: TazunaNetwork) {
         // 同じ場所に立つと、相手の体に隠れて動物をクリックできない
         network.alice.teleport(-5.5, -60.0, 0.5)
-        network.assertLanguage(network.bob, "すごい手綱は、この相手には使えません。", "すごい手綱")
+        network.assertLanguage(network.bob, "すごい手綱は、この相手には使えません。")
         network.bob.teleport(5.5, -60.0, 0.5)
-        network.assertLanguage(network.alice, "You cannot use the Sugoi Tazuna on this\\.", "Sugoi Tazuna")
-    }
-
-    @Test
-    @DisplayName("A picked up item is rewritten in the language of the player and stacks")
-    suspend fun `picked up item`(network: TazunaNetwork) {
-        // 外した動物から落ちたアイテムは、既定の言語 (日本語) で書かれている
-        network.summon("cow")
-        network.tie("cow")
-        network.alice.useItem()
-        eventually { assertEquals(1, network.res.sugoiTazuna(), "the item is dropped") }
-        network.res.command("tazuna give Alice")
-        network.alice.teleport(0.5, -60.0, 2.5)
-        eventually { assertEquals(listOf("Sugoi Tazuna" to 2), network.res.itemNames("Alice")) }
+        network.assertLanguage(network.alice, "You cannot use this item on that\\.")
     }
 
     @Test
@@ -278,7 +263,7 @@ class SugoiTazunaTest {
         // main ではつなげない
         network.summon("pig", server = network.main)
         network.rightClickWithSugoiTazuna(server = network.main)
-        network.alice.awaitChat(Regex("You cannot use the Sugoi Tazuna on this server\\."))
+        network.alice.awaitChat(Regex("You cannot use this item on this server\\."))
         network.alice.screenshot("refused-on-main")
         assertEquals(listOf<String?>(null, null), network.main.animals().map { it.leashedTo })
         assertEquals(1, network.main.leads(), "the item is kept")
@@ -422,22 +407,15 @@ class SugoiTazunaTest {
         alice.screenshotAnimals("$name-arrived")
     }
 
-    /** 使えなかったときの [refusal] と、アイテムの [itemName] が [player] の言語で書かれていることを確かめ、説明を撮影する */
+    /** 使えなかったときに、[player] の言語で [refusal] が表示されることを確かめる */
     private suspend fun TazunaNetwork.assertLanguage(
         player: Player,
         refusal: String,
-        itemName: String,
     ) {
         summon("villager", player = player)
         rightClickWithSugoiTazuna(player)
         player.awaitChat(Regex(refusal))
-        assertEquals(listOf(itemName to 1), res.itemNames(player.name))
-        // 持ち物を開いて、アイテムにカーソルを合わせる
-        player.pressKey(KeySym("e"))
-        player.mouseMove(496, 494)
-        pause(1.seconds)
-        player.screenshot("item")
-        player.pressKey(KeySym("Escape"))
+        player.screenshot("refused")
         res.clear()
     }
 
