@@ -48,6 +48,16 @@ object TestDatabase {
     /** 失敗したテストが預けたままにした動物を消す */
     fun clear() = connect { it.createStatement().execute("DELETE FROM tazuna_animal") }
 
+    /** [block] の間、動物を預ける処理を失敗させる */
+    suspend fun refusingInserts(block: suspend () -> Unit) {
+        connect { it.createStatement().execute("ALTER TABLE tazuna_animal ADD CONSTRAINT refuse_inserts CHECK (false) NOT VALID") }
+        try {
+            block()
+        } finally {
+            connect { it.createStatement().execute("ALTER TABLE tazuna_animal DROP CONSTRAINT refuse_inserts") }
+        }
+    }
+
     private fun <T> connect(block: (Connection) -> T): T = DriverManager.getConnection(url, user, password).use(block)
 
     private fun setting(

@@ -26,10 +26,20 @@ description: fukurou を使って、実際のサーバーとクライアント�
 | テスト | 確かめること |
 |-------|-------------|
 | `switch servers` | つないだロバが、飼い主やチェストの中身、乗っている動物ごと `main` に 1 体だけ届き、どちらのサーバーにもリードが残らない |
-| `leave and rejoin` | ログアウトして `res` に戻ると牛がつながれた状態で戻り、そのあと `main` に移動できる |
-| `refused entity` | 対象外の村人はつなげず、アイテムが減らない |
+| `several animals` | 種類の違う 5 体をまとめて連れて行ける |
+| `horse abilities` | 馬の速さ、ジャンプ力、体力、毛色、鞍、馬鎧が変わらない |
+| `baby and rider` | 子どもの年齢と毛色が変わらない。対象外の村人が馬に乗っていても、村人だけが `res` に残る |
 | `panda` | バニラのリードではつなげないパンダを、つないで移動できる |
+| `two players` | 2 人がそれぞれ自分の動物だけを連れて行き、動物が本人のそばに現れる |
+| `one way` | `main` では「すごい手綱」を使えず、`res` に戻っても動物は付いてこない |
+| `animals that stay` | 放した動物、フェンスにつないだ動物、普通のリードでつないだ動物は `res` に残る |
+| `leave and rejoin` | ログアウトして `res` に戻ると牛がつながれた状態で戻り、そのあと `main` に移動できる |
+| `database failure` | データベースに預けられないときは、動物が `res` に戻り、アイテムが落ちる |
+| `refused entity` | 対象外の村人はつなげず、アイテムが減らない |
 | `enchantments` | 以前のデータパックのエンチャントが、両方のサーバーに登録されている |
+
+移動の前後では、UUID、すべての能力値、体力、飼い主、チェストの中身と、毛色や種類などの保存データを比べます。
+つないだところと到着したところは、テストごとにスクリーンショットを撮ります。
 
 動物は、実際のクライアントの右クリックでつなぎます。
 決まった時間だけ待つのではなく、動物が届いてデータベースの行が消えたことなど、条件を待ってから確かめてください。
@@ -37,7 +47,7 @@ description: fukurou を使って、実際のサーバーとクライアント�
 ## ローカルでの実行
 
 Linux x86_64 と、`xvfb`、`xdotool`、`x11-xserver-utils`、使い捨ての PostgreSQL が必要です。
-プロキシ、サーバー 2 台、クライアントを同時に動かすため、8 GB ほどの空きメモリを用意してください。
+プロキシ、サーバー 2 台、クライアント 2 台を同時に動かすため、10 GB ほどの空きメモリを用意してください。
 実行すると、[Minecraft EULA](https://aka.ms/MinecraftEULA) に同意したことになります。
 
 ```bash
@@ -49,7 +59,7 @@ docker stop tazuna-game-test
 
 1 つのテストだけを実行する場合は `--tests '*panda*'` を付けます。
 結果は `paper/fukurou-out/` に出力されます。
-NixOS で必要な設定と、そのほかの `-Pfukurou.*` の設定は、[fukurou のドキュメント](https://github.com/morinoparty/fukurou/blob/v3.0.0/docs/usage.md#running-locally) を参照してください。
+NixOS で必要な設定と、そのほかの `-Pfukurou.*` の設定は、[fukurou のドキュメント](https://github.com/morinoparty/fukurou/blob/v3.0.1/docs/usage.md#running-locally) を参照してください。
 
 別のデータベースを使う場合は、次の環境変数で接続先を指定します。
 
@@ -71,7 +81,7 @@ fukurou は、ライブラリ (`gradle/libs.versions.toml` の `fukurou`) と、
 
 ## タイムアウト
 
-`game-test` ジョブの `timeout-minutes` は 25 分です。
+`game-test` ジョブの `timeout-minutes` は 40 分です。
 fukurou のドキュメントでは、`10 + 3 × (サーバー数 - 1) + (テスト数)` 分を目安としています。
 テストを増やした場合は、この値も見直してください。
 

@@ -164,7 +164,7 @@ jobs:
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
-      - uses: morinoparty/fukurou/versions@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
+      - uses: morinoparty/fukurou/versions@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
         id: versions
         with:
           minecraft-version: 26.3-
@@ -178,7 +178,7 @@ jobs:
     permissions:
       contents: read
     # 10 + 3 x (サーバー数 - 1) + テスト数 分に余裕を足す (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -199,7 +199,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: morinoparty/fukurou@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
+      - uses: morinoparty/fukurou@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
         with:
           accept-eula: "true" # Minecraft EULA に同意する: https://aka.ms/MinecraftEULA
           minecraft-version: ${{ matrix.minecraft-version }}
@@ -213,7 +213,7 @@ jobs:
     if: ${{ !cancelled() && needs.build-gradle.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
-      - uses: morinoparty/fukurou/ui@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
+      - uses: morinoparty/fukurou/ui@5c6d193e67962d17d47b8e5920f6759e1bcebb02 # v3.0.1
         with:
           upload: "false"
           retention-days: "1"

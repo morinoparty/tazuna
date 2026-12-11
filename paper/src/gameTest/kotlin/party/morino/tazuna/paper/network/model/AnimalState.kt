@@ -18,17 +18,21 @@ import java.util.UUID
  * @property type 種類
  * @property uuid UUID
  * @property owner 飼い主
- * @property maxHealth 最大体力 (個体ごとに違う能力値の例)
+ * @property health 今の体力
+ * @property attributes 能力値 (速さ、ジャンプ力、最大体力など) のキーと基本値
  * @property chest 運んでいるチェストの中身
  * @property vehicle 乗っている動物の種類
+ * @property data 保存されるデータのうち、場所やリードのように移動で変わるものを除いたもの (毛色や種類などの個体差を含む)
  * @property leashedTo リードを持っているプレイヤーの名前。つながれていなければ null
  */
 data class AnimalState(
     val type: String,
     val uuid: UUID,
     val owner: UUID?,
-    val maxHealth: Double,
+    val health: Double,
+    val attributes: Map<String, Double>,
     val chest: List<String>,
     val vehicle: String?,
+    val data: List<String>,
     val leashedTo: String?,
 ) : Serializable
