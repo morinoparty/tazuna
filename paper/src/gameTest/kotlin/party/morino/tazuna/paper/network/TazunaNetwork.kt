@@ -18,7 +18,6 @@ import party.morino.fukurou.plugin.PluginSource
 import party.morino.fukurou.server.GameServer
 import party.morino.fukurou.server.ServerSpec
 import party.morino.fukurou.server.ServerType
-import party.morino.fukurou.server.paper.Paper
 import party.morino.fukurou.server.velocity.Velocity
 
 /**
@@ -34,7 +33,7 @@ class TazunaNetwork : GameServerExtension() {
     /** 移動先のサーバー */
     val main: GameServer get() = server.backend("main")
 
-    override fun type(config: FukurouConfig): ServerType = Velocity(Paper.fromProperties(config, defaultVersion = "26.3"))
+    override fun type(config: FukurouConfig): ServerType = Velocity.fromProperties(config, defaultVersion = "26.3")
 
     override fun ServerSpec.configure() {
         label = "tazuna"
