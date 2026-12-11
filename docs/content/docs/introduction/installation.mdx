@@ -42,6 +42,8 @@ database {
 destination = "main"
 destination = ${?TAZUNA_DESTINATION}
 
+default-locale = "ja_JP"
+
 target-entities = [
   cow
   horse
@@ -54,6 +56,7 @@ target-entities = [
 | `database.url` | PostgreSQL の JDBC URL |
 | `database.user` / `database.password` | 接続するユーザー名とパスワード |
 | `destination` | 移動先のサーバー名。`velocity.toml` の `[servers]` に書いた名前を指定します。省略すると、そのサーバーから動物を連れ出せません (受け取ることはできます) |
+| `default-locale` | 翻訳のない言語のプレイヤーとコンソールに使う言語。省略すると `ja_JP` です。詳しくは[表示する言語](/introduction/translation)を参照してください |
 | `target-entities` | 「すごい手綱」を付けられるエンティティの種類。モブだけを指定できます。既定のファイルには、主な動物が書かれています |
 
 `${?TAZUNA_DATABASE_URL}` のような行は、その環境変数があるときだけ直前の値を上書きします。

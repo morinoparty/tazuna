@@ -1,0 +1,45 @@
+---
+title: 表示する言語
+description: メッセージとアイテムの言語の決まり方と、文章の変更や言語の追加の方法
+---
+
+# 表示する言語
+
+Tazuna のメッセージと「すごい手綱」の名前・説明は、日本語 (`ja_JP`) と英語 (`en_US`) に対応しています。
+
+## 言語の決まり方
+
+メッセージは、それぞれのプレイヤーが Minecraft の設定で選んでいる言語で表示されます。
+`en_GB` のように国だけが違う場合は、同じ言語の翻訳を使います。
+
+翻訳のない言語のプレイヤーとコンソールには、`config.conf` の `default-locale` の言語を使います。
+省略した場合は `ja_JP` です。
+
+```text
+default-locale = "en_US"
+```
+
+「すごい手綱」の名前と説明は、コマンドで渡したときと、プレイヤーが拾ったときに、そのプレイヤーの言語になります。
+チェストを通して受け取ったアイテムは、元の言語のままです。言語の違うアイテムは重ねられません。地面に落として拾うと、自分の言語になります。
+
+## 文章を変える
+
+`plugins/Tazuna/translate/` に `<言語>.properties` を UTF-8 で作成し、変えたいキーだけを書きます。
+値には [MiniMessage](https://docs.papermc.io/adventure/minimessage/format/) を使えます。
+
+```properties title="plugins/Tazuna/translate/ja_JP.properties"
+tazuna.refusal.not_target=<gold>この動物は連れて行けません。</gold>
+```
+
+書いていないキーには、同梱の翻訳を使います。
+キーの一覧は、[同梱の翻訳ファイル](https://github.com/morinoparty/tazuna/tree/main/paper/src/main/resources/translate)を参照してください。
+
+## 言語を追加する
+
+同梱していない言語のファイル (`fr_FR.properties` など) を同じ場所に作成すると、その言語が追加されます。
+ファイルにないキーは、`default-locale` の言語で表示されます。
+
+ファイル名は、`ja_JP` や `en` のような形にしてください。
+名前の形が違うファイルや、正しく読み込めないファイルは、ログに警告を出して無視します。
+
+変更は、サーバーの再起動後に反映されます。

@@ -25,7 +25,7 @@ object TyingRule {
      * @param player つなごうとしているプレイヤー
      * @param serverName このサーバーの名前 (まだ分からなければ null)
      * @param config 設定
-     * @return プレイヤーに見せる理由。つないでよい場合は null
+     * @return プレイヤーに見せる理由の翻訳キー。つないでよい場合は null
      */
     fun refusal(
         type: EntityType,
@@ -35,10 +35,10 @@ object TyingRule {
         config: TazunaConfig,
     ): String? =
         when {
-            type !in config.targetTypes -> "すごい手綱は、この相手には使えません。"
-            config.destination == null || config.destination == serverName -> "このサーバーでは、すごい手綱を使えません。"
-            serverName == null -> "サーバー名を確認しています。少し待ってから、もう一度試してください。"
-            owner != null && owner != player -> "ほかのプレイヤーが飼っている動物には使えません。"
+            type !in config.targetTypes -> "tazuna.refusal.not_target"
+            config.destination == null || config.destination == serverName -> "tazuna.refusal.no_destination"
+            serverName == null -> "tazuna.refusal.not_ready"
+            owner != null && owner != player -> "tazuna.refusal.not_owner"
             else -> null
         }
 }

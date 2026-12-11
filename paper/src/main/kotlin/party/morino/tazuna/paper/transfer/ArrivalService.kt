@@ -9,8 +9,6 @@
 
 package party.morino.tazuna.paper.transfer
 
-import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.NamedTextColor
 import org.bukkit.Bukkit
 import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
@@ -22,6 +20,7 @@ import party.morino.tazuna.paper.Tazuna
 import party.morino.tazuna.paper.item.SugoiTazuna
 import party.morino.tazuna.paper.network.ServerName
 import party.morino.tazuna.paper.transfer.model.StoredAnimal
+import party.morino.tazuna.paper.translation.Translations.Companion.translate
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.logging.Level
@@ -115,7 +114,7 @@ class ArrivalService : KoinComponent {
                 val spot = ArrivalSpot.find(entity, player.location)
                 if (spot == null) {
                     // 調べるたびに送り直すので、待っている間は表示され続ける
-                    player.sendActionBar(NO_ROOM)
+                    player.sendActionBar(player.translate("tazuna.arrival.no_room"))
                     return false
                 }
                 check(entity.spawnAt(spot)) { "The server refused to spawn ${entity.type} ${entity.uniqueId}" }
@@ -148,6 +147,5 @@ class ArrivalService : KoinComponent {
 
     private companion object {
         const val POLL_INTERVAL_TICKS = 20L
-        val NO_ROOM = Component.text("動物が出られる場所がありません。広い地面に移動してください。", NamedTextColor.YELLOW)
     }
 }

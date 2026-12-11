@@ -18,11 +18,13 @@ import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
 import party.morino.tazuna.paper.config.ConfigLoader
 import party.morino.tazuna.paper.config.model.TazunaConfig
+import party.morino.tazuna.paper.listeners.ItemLanguageListener
 import party.morino.tazuna.paper.listeners.TyingListener
 import party.morino.tazuna.paper.network.ServerName
 import party.morino.tazuna.paper.transfer.AnimalStore
 import party.morino.tazuna.paper.transfer.ArrivalService
 import party.morino.tazuna.paper.transfer.DepartureService
+import party.morino.tazuna.paper.translation.Translations
 
 open class Tazuna :
     SuspendingJavaPlugin(),
@@ -37,8 +39,9 @@ open class Tazuna :
             return
         }
         setupKoin(config)
+        get<Translations>().load()
         get<ServerName>().registerChannels()
-        listOf(get<ServerName>(), TyingListener(), get<DepartureService>())
+        listOf(get<ServerName>(), TyingListener(), ItemLanguageListener(), get<DepartureService>())
             .forEach { server.pluginManager.registerEvents(it, this) }
         get<ArrivalService>().start()
         started = true
@@ -52,6 +55,7 @@ open class Tazuna :
         get<AnimalStore>().shutdown()
         // ワールドの保存より前に実行されるため、ここで戻した動物も保存される
         get<DepartureService>().finishAll()
+        get<Translations>().unload()
         logger.info("${pluginMeta.name} has been disabled!")
     }
 
@@ -83,6 +87,7 @@ open class Tazuna :
             module {
                 single<Tazuna> { this@Tazuna }
                 single<TazunaConfig> { config }
+                single { Translations(dataFolder.resolve("translate"), config.defaultLocale, this@Tazuna.logger) }
                 single { ServerName() }
                 single { AnimalStore() }
                 single { DepartureService() }

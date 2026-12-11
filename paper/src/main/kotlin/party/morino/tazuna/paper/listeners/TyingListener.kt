@@ -31,6 +31,7 @@ import org.koin.core.component.inject
 import party.morino.tazuna.paper.config.model.TazunaConfig
 import party.morino.tazuna.paper.item.SugoiTazuna
 import party.morino.tazuna.paper.network.ServerName
+import party.morino.tazuna.paper.translation.Translations.Companion.sendTranslated
 import party.morino.tazuna.paper.tying.TyingRule
 import java.util.UUID
 
@@ -71,9 +72,9 @@ class TyingListener :
         // バニラの処理に進むと、普通のリードとして使われたり、馬に乗ったりしてしまう
         event.isCancelled = true
         // 既にあるリードは setLeashHolder で消えてしまう
-        val refusal = if (entity.isLeashed) "この動物は、もうつながれています。" else refusal(entity, player)
+        val refusal = if (entity.isLeashed) "tazuna.refusal.already_leashed" else refusal(entity, player)
         if (refusal != null) {
-            player.sendRichMessage("<red>$refusal")
+            player.sendTranslated(refusal)
             return
         }
         if (entity.isDead || !entity.setLeashHolder(player)) return
@@ -91,7 +92,7 @@ class TyingListener :
         if (event.leashHolder != event.player || !SugoiTazuna.isMarked(entity) || !isLeashed(entity)) return
         val refusal = refusal(entity, event.player) ?: return
         event.isCancelled = true
-        event.player.sendRichMessage("<red>$refusal")
+        event.player.sendTranslated(refusal)
     }
 
     /**
@@ -139,7 +140,7 @@ class TyingListener :
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     fun onZap(event: EntityZapEvent) = onTransform(event)
 
-    /** つなげない理由を返す。つないでよい場合は null */
+    /** つなげない理由の翻訳キーを返す。つないでよい場合は null */
     private fun refusal(
         entity: Entity,
         player: Player,
