@@ -6,9 +6,8 @@
 - paper/src/test/kotlin/party/morino/tazuna/paper/ にPaperプラグインのユニットテストを配置します。
 - api/src/main/kotlin/party/morino/tazuna/api/ にAPIのインターフェースを配置します。
 - data classはそれぞれのmodelに配置します。
-- game-test/ に fukurou の in-game テストを配置します。
-  - `game-test/fukurou.yml` - テストスイート (シナリオの場所と参加するプレイヤー)
-  - `game-test/scenarios/*.json` - 1 ファイルが 1 テスト。ファイル名がテスト id になる
+- paper/src/gameTest/kotlin/party/morino/tazuna/paper/ に fukurou の in-game テストを配置します。
+  - `network/` - テストで使うネットワーク (サーバー・プレイヤー・データベース) の定義と、サーバーの状態を調べる関数
 - config/spotless/license-header.kt にライセンスヘッダーのテンプレートを配置します。
 - gradle/libs.versions.toml で依存ライブラリとプラグインのバージョンを管理します。
 

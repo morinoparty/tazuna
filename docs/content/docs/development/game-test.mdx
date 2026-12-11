@@ -1,104 +1,82 @@
 ---
 title: In-game Test
-description: fukurou を使って実際の Paper サーバーとクライアントでプラグインを動かすテスト
+description: fukurou を使って、実際のサーバーとクライアントで動物の移動を確かめるテスト
 ---
 
 # In-game テスト (fukurou)
 
-このプロジェクトでは、[fukurou](https://github.com/morinoparty/fukurou) を使って、実際の Paper サーバーとバニラクライアントでプラグインを動かすテストを GitHub Actions 上で実行します。
-テストはプレビュー用のワークフロー `.github/workflows/preview.yml` の中で、プルリクエストごとに実行されます。
-`build-gradle` ジョブが作成した JAR をそのまま使うため、テストのために Gradle のビルドをやり直すことはありません。
+このプロジェクトでは、[fukurou](https://github.com/morinoparty/fukurou) を使って、動物がサーバー間を移動することを実際の環境で確かめます。
+テストは Kotlin と JUnit で書き、Velocity、2 台の Paper サーバー (`res` と `main`)、PostgreSQL、バニラクライアントを使って実行します。
+プルリクエストごとに、プレビュー用のワークフロー `.github/workflows/preview.yml` の中で実行されます。
+時間がかかるため、`./gradlew build` や `task build` では実行されません。
 
 ## 構成
 
 | ファイル | 役割 |
 |---------|------|
-| `.github/workflows/preview.yml` | `game-test-versions` ジョブで対象バージョンを解決し、`game-test` ジョブで fukurou を実行し、`game-test-site` ジョブで結果のビューアーを作成する |
-| `game-test/fukurou.yml` | テストスイート。シナリオの場所と参加するプレイヤーを定義する |
-| `game-test/scenarios/*.json` | 1 ファイルが 1 テスト。ファイル名がテスト id になる |
+| `paper/build.gradle.kts` | `gameTest` タスクの定義。配布するものと同じ JAR をサーバーに入れる |
+| `paper/src/gameTest/.../SugoiTazunaTest.kt` | テスト |
+| `paper/src/gameTest/.../network/TazunaNetwork.kt` | サーバー、プレイヤー、`config.conf` の定義 |
+| `paper/src/gameTest/.../network/TestDatabase.kt` | PostgreSQL への接続 |
+| `paper/src/gameTest/.../network/AnimalQueries.kt` | サーバー上の動物とリードを調べる関数 |
+| `.github/workflows/preview.yml` | `game-test-versions` ジョブで対象バージョンを解決し、`game-test` ジョブでテストを実行し、`game-test-site` ジョブで結果のビューアーを作成する |
 
-## fukurou のバージョン
+## テストの内容
 
-`preview.yml` では fukurou のアクションのうち `morinoparty/fukurou/versions`、`morinoparty/fukurou`、`morinoparty/fukurou/ui` の 3 つを使い、すべて同じコミット (v2.2.1) に固定しています。
-更新する場合は、3 か所の SHA とコメントのバージョンをそろえて書き換えてください。
+| テスト | 確かめること |
+|-------|-------------|
+| `switch servers` | つないだロバが、飼い主やチェストの中身、乗っている動物ごと `main` に 1 体だけ届き、どちらのサーバーにもリードが残らない |
+| `leave and rejoin` | ログアウトして `res` に戻ると牛がつながれた状態で戻り、そのあと `main` に移動できる |
+| `refused entity` | 対象外の村人はつなげず、アイテムが減らない |
+| `panda` | バニラのリードではつなげないパンダを、つないで移動できる |
+| `enchantments` | 以前のデータパックのエンチャントが、両方のサーバーに登録されている |
 
-```yaml
-- uses: morinoparty/fukurou@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+動物は、実際のクライアントの右クリックでつなぎます。
+決まった時間だけ待つのではなく、動物が届いてデータベースの行が消えたことなど、条件を待ってから確かめてください。
+
+## ローカルでの実行
+
+Linux x86_64 と、`xvfb`、`xdotool`、`x11-xserver-utils`、使い捨ての PostgreSQL が必要です。
+プロキシ、サーバー 2 台、クライアントを同時に動かすため、8 GB ほどの空きメモリを用意してください。
+実行すると、[Minecraft EULA](https://aka.ms/MinecraftEULA) に同意したことになります。
+
+```bash
+docker run -d --rm --name tazuna-game-test -p 5432:5432 \
+  -e POSTGRES_DB=tazuna -e POSTGRES_USER=tazuna -e POSTGRES_PASSWORD=tazuna postgres:18.7-alpine
+./gradlew :paper:gameTest -Pfukurou.acceptEula=true
+docker stop tazuna-game-test
 ```
 
-## 対象バージョン
+1 つのテストだけを実行する場合は `--tests '*panda*'` を付けます。
+結果は `paper/fukurou-out/` に出力されます。
+NixOS で必要な設定と、そのほかの `-Pfukurou.*` の設定は、[fukurou のドキュメント](https://github.com/morinoparty/fukurou/blob/v3.0.0/docs/usage.md#running-locally) を参照してください。
+
+別のデータベースを使う場合は、次の環境変数で接続先を指定します。
+
+| 環境変数 | 既定値 |
+|---------|-------|
+| `TAZUNA_TEST_DATABASE_URL` | `jdbc:postgresql://localhost:5432/tazuna` |
+| `TAZUNA_TEST_DATABASE_USER` | `tazuna` |
+| `TAZUNA_TEST_DATABASE_PASSWORD` | `tazuna` |
+
+ほかの実行が預けた動物と混ざらないように、テストは実行のたびに `game_test_` で始まる新しいスキーマを作ります。スキーマは自動では削除されません。
+
+## バージョン
 
 `paper-plugin.yml` の `apiVersion` が `26.3` のため、テスト対象は 26.3 以降のバージョンです。
-バージョンは `game-test-versions` ジョブで `morinoparty/fukurou/versions` アクションを使って解決し、バージョンごとにマトリクスジョブとして実行します。
-既定では Paper の `STABLE` ビルドがあるバージョンだけが対象になります。
+`game-test-versions` ジョブが、Paper の `STABLE` ビルドがあるバージョンを調べ、バージョンごとにテストを実行します。
 
-```yaml
-- uses: morinoparty/fukurou/versions@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
-  id: versions
-  with:
-    minecraft-version: 26.3-
-```
-
-## テストスイート
-
-`game-test/fukurou.yml` では、シナリオファイルの場所と、テストに参加するプレイヤーを定義しています。
-`Alice` はオペレーター権限を持った状態で参加します。
-
-```yaml
-scenarios:
-  - scenarios/*.json # 1 ファイルが 1 テスト。テスト id はファイル名 (拡張子なし)
-players:
-  - { name: Alice, op: true }
-```
-
-各テストは同じサーバーセッションの中で順番に実行され、テストの前にはプレイヤーの位置やゲームモード、周囲のブロックがリセットされます。
-
-## シナリオの例
-
-`game-test/scenarios/hello.json` では、プレイヤーが `/tazuna` を実行し、クライアントのログにチャット `Hello from Tazuna!` が出力されるまで最大 10 秒待ってから、スクリーンショットを撮影します。
-コマンド名やメッセージを変更した場合は、このシナリオも合わせて変更してください。
-
-```json
-{
-  "name": "/tazuna replies with a greeting",
-  "steps": [
-    { "on": "Alice", "action": "chat", "text": "/tazuna" },
-    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Hello from Tazuna!", "timeout": 10 },
-    { "on": "Alice", "action": "screenshot", "name": "hello" }
-  ]
-}
-```
-
-### 主なステップ
-
-| `on` | `action` | 内容 |
-|------|----------|------|
-| `server` | `command` | サーバーのコンソールでコマンドを実行する |
-| プレイヤー名 | `chat` | チャットを開いてテキストを送信する (コマンドも送信できる) |
-| プレイヤー名 / `server` | `wait_for_log` | クライアント / サーバーのログが正規表現に一致するまで待つ (`timeout` の既定値は 60 秒) |
-| プレイヤー名 / `server` | `assert_no_log` | ログが正規表現に一致したら失敗にする |
-| プレイヤー名 | `screenshot` | スクリーンショットを撮影する (比較はせず、ビューアーで確認するためのもの) |
-| なし | `wait` | 指定した秒数だけ待つ |
-
-ほかのステップや、`parallel` / `repeat` ブロックなどの書式は [fukurou の README](https://github.com/morinoparty/fukurou/blob/v2.2.1/README.md#scenario-format) を参照してください。
+fukurou は、ライブラリ (`gradle/libs.versions.toml` の `fukurou`) と、`preview.yml` の 3 つのアクション (`morinoparty/fukurou/versions`、`morinoparty/fukurou`、`morinoparty/fukurou/ui`) で使っています。
+更新する場合は、すべて同じリリースにそろえてください。
 
 ## タイムアウト
 
-`game-test` ジョブの `timeout-minutes` は 15 分です。
-fukurou のドキュメントでは、`10 + (isolation: reset のテスト数) + 4 × (isolation: fresh-server のテスト数)` 分を目安としています。
-シナリオを増やした場合は、この値も見直してください。
+`game-test` ジョブの `timeout-minutes` は 25 分です。
+fukurou のドキュメントでは、`10 + 3 × (サーバー数 - 1) + (テスト数)` 分を目安としています。
+テストを増やした場合は、この値も見直してください。
 
 ## 結果の確認
 
 全バージョンの結果は 1 つのビューアーにまとめられ、プレビューのコメントの「🦉 In-game Tests」列の「Viewer」から開けます。
-ビューアーでは、各テストの結果、スクリーンショット、サーバーとクライアントのログを確認できます。
+ビューアーでは、各テストの結果、失敗したときのスクリーンショット、サーバーとクライアントのログを確認できます。
 また、`result.json` を含む生の結果は `fukurou-paper-<バージョン>` という名前のアーティファクトとしてもアップロードされ、各テストの結果はジョブのサマリーにも表示されます。
-
-## ローカルでの検証
-
-シナリオの書式は、次のコマンドでサーバーを起動せずに検証できます ([uv](https://docs.astral.sh/uv/) が必要です)。
-CI と同じ結果になるように、バージョンを固定して実行してください。
-
-```bash
-uvx --from git+https://github.com/morinoparty/fukurou@v2.2.1 fukurou validate --suite game-test/fukurou.yml
-```

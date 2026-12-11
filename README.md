@@ -3,12 +3,19 @@
 morinoparty の Minecraft ネットワーク向けの Paper プラグインです。
 1 回使い切りのアイテム「すごい手綱」で、動物を別のサーバーへ一方通行で移動させます (例: res → main)。
 
-> [!NOTE]
-> 現在開発中です。アイテムの詳しい挙動は設計中のため、ここでは方針だけを説明します。
-
-- 同じプロキシに接続された Paper サーバー間での移動を対象とします。導入するのは Paper プラグインだけで、プロキシ側に専用のプラグインは必要ありません。
-- アイテム自体には動物のデータを保存しません。
+- 同じ Velocity プロキシに接続された Paper サーバー間での移動を対象とします。導入するのは Paper プラグインだけで、プロキシ側に専用のプラグインは必要ありません。
+- アイテム自体には動物のデータを保存しません。移動中の動物は、両方のサーバーから接続できる PostgreSQL に預けます。
 - 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
+
+## 使い方
+
+1. PostgreSQL のデータベースを用意します。テーブルはプラグインが自動で作成します。
+2. プラグインの JAR を、移動元と移動先の両方の Paper サーバーの `plugins/` に入れて起動します。
+3. 両方の `plugins/Tazuna/config.conf` に同じデータベースを設定し、移動元だけに `destination` (移動先のサーバー名) を設定して再起動します。
+4. `/tazuna give <player> [amount]` (権限: `tazuna.command.give`) で「すごい手綱」を渡します。
+5. プレイヤーが「すごい手綱」で動物をつなぎ、つないだままサーバーを移動すると、動物が移動先に現れます。
+
+設定項目や詳しい挙動、既知の制限は、ドキュメントの「導入と設定」(`docs/content/docs/introduction/installation.mdx`) と「すごい手綱」(`docs/content/docs/introduction/sugoi-tazuna.mdx`) を参照してください。
 
 ## モジュール構成
 
@@ -29,13 +36,14 @@ morinoparty の Minecraft ネットワーク向けの Paper プラグインで�
 - **Cloud** - コマンドフレームワーク (Incendo)
 - **Koin** - 依存性注入
 - **MCCoroutine** - Kotlin Coroutines の Minecraft 統合
-- **kotlinx.serialization** - シリアライズ
+- **kotlinx.serialization** - シリアライズ・設定ファイル (HOCON) の読み込み
+- **Exposed** / **PostgreSQL JDBC Driver** - 移動中の動物を預けるデータベースへの接続
 - **Shadow** / **run-paper** / **resource-factory** - JAR 生成・開発サーバー・`paper-plugin.yml` の生成
 
 ### テスト・品質管理
 
 - **JUnit** / **MockK** / **MockBukkit** / **koin-test** - ユニットテスト
-- **[fukurou](https://github.com/morinoparty/fukurou)** - 実際の Paper サーバーとクライアントで動かす in-game テスト (`game-test/`)
+- **[fukurou](https://github.com/morinoparty/fukurou)** - 実際のプロキシ・Paper サーバー 2 台・クライアント・PostgreSQL で動かす in-game テスト (`paper/src/gameTest/`)
 - **ktlint** / **detekt** / **Spotless** (ライセンスヘッダー) / **Dokka** (API ドキュメント)
 
 ### ドキュメントサイト (`docs/`)

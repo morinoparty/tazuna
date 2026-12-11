@@ -16,7 +16,8 @@ import io.papermc.paper.plugin.bootstrap.PluginProviderContext
 import org.bukkit.plugin.java.JavaPlugin
 import org.incendo.cloud.execution.ExecutionCoordinator
 import org.incendo.cloud.paper.PaperCommandManager
-import party.morino.tazuna.paper.commands.ExampleCommand
+import party.morino.tazuna.paper.commands.GiveCommand
+import party.morino.tazuna.paper.compat.MoripaBallEnchantments
 
 @Suppress("unused", "UnstableApiUsage")
 class TazunaBootstrap : PluginBootstrap {
@@ -25,10 +26,12 @@ class TazunaBootstrap : PluginBootstrap {
         val commandManager: PaperCommandManager<CommandSourceStack> =
             PaperCommandManager
                 .builder()
-                .executionCoordinator(ExecutionCoordinator.asyncCoordinator())
+                // アイテムを渡す処理はメインスレッドで行う必要がある
+                .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
                 .buildBootstrapped(context)
 
-        ExampleCommand(commandManager).register()
+        GiveCommand(commandManager).register()
+        MoripaBallEnchantments.register(context)
     }
 
     override fun createPlugin(context: PluginProviderContext): JavaPlugin {

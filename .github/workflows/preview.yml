@@ -156,7 +156,7 @@ jobs:
           path: ./docs/out
           retention-days: 1
 
-  # in-game テスト: fukurou で実際の Paper サーバーとクライアントを動かす
+  # in-game テスト: fukurou で、実際のプロキシ・Paper サーバー 2 台・クライアントを動かす
   # 対象バージョンを解決する (paper-plugin.yml の apiVersion が 26.3 のため 26.3 以降。27.x が出たら上限を指定して 26.x に絞る)
   game-test-versions:
     needs: setup
@@ -164,40 +164,47 @@ jobs:
     outputs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
-      - uses: morinoparty/fukurou/versions@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: morinoparty/fukurou/versions@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         id: versions
         with:
           minecraft-version: 26.3-
 
-  # build-gradle が作った JAR を使い、game-test/ のシナリオを実行する (Gradle のビルドをやり直さない)
+  # paper/src/gameTest のテストを実行する (プラグインの JAR もこのジョブの Gradle がビルドする)
   game-test:
     name: In-game test (Minecraft ${{ matrix.minecraft-version }})
-    needs: [build-gradle, game-test-versions]
+    needs: game-test-versions
     runs-on: ubuntu-24.04
-    # 10 + N_reset x 1 分 (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
-    timeout-minutes: 15
+    # PR のコードを実行するジョブなので、書き込みの権限は渡さない
+    permissions:
+      contents: read
+    # 10 + 3 x (サーバー数 - 1) + テスト数 分に余裕を足す (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         minecraft-version: ${{ fromJSON(needs.game-test-versions.outputs.matrix) }}
+    # 移動中の動物を預けるデータベース。接続先は paper/src/gameTest の TestDatabase の既定値と同じ
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: tazuna
+          POSTGRES_USER: tazuna
+          POSTGRES_PASSWORD: tazuna
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U tazuna" --health-interval 2s --health-retries 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Download JAR artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: gradle-artifacts
-          path: ./artifacts
-
-      - uses: morinoparty/fukurou@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: morinoparty/fukurou@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         with:
           accept-eula: "true" # Minecraft EULA に同意する: https://aka.ms/MinecraftEULA
           minecraft-version: ${{ matrix.minecraft-version }}
-          suite: game-test/fukurou.yml
-          plugins-dir: artifacts/jars
-          plugins: "${{ env.PROJECT_NAME }}-paper-*.jar"
+          gradle-task: :paper:gameTest
+          java-version: "25" # ツールチェーンと同じ版
 
   # 全バージョンの結果を 1 つのビューアーにまとめる (S3 へのアップロードは upload-s3 ジョブで行う)
   game-test-site:
@@ -206,7 +213,7 @@ jobs:
     if: ${{ !cancelled() && needs.build-gradle.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
-      - uses: morinoparty/fukurou/ui@d2834e454bd6541db83bb646465f3ef565b0675c # v2.2.1
+      - uses: morinoparty/fukurou/ui@b7f0e821082ee89ac84464be00179cddbab847a3 # v3.0.0
         with:
           upload: "false"
           retention-days: "1"

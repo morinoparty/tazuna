@@ -7,10 +7,18 @@
  * If not, see <http://creativecommons.org/publicdomain/zero/1.0/>.
  */
 
-package party.morino.tazuna.common
+package party.morino.tazuna.paper
 
-object TazunaCommon {
-    fun init() {
-        // 共通初期化ロジック
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
+import kotlin.test.assertTrue
+
+@ExtendWith(TazunaTest::class)
+class TazunaPluginTest {
+    @Test
+    @DisplayName("Plugin is enabled with the default config")
+    fun pluginIsEnabled() {
+        assertTrue(TazunaTest.plugin.isEnabled)
     }
 }

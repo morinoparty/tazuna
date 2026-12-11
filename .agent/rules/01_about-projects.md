@@ -4,7 +4,7 @@
 - プロキシ配下の Paper サーバーで動作します。配布するのは Paper プラグインだけで、プロキシ側の専用プラグインは作りません。
 - アイテム自体には動物のデータを保存しません (ステートレス)。
 - 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
-- 外部ストア (Redis や Postgres) は、ストアなしの設計では実現できない場合に限り使用します。
+- 移動中の動物は PostgreSQL に預けます。ほかの外部ストア (Redis など) は使用しません。
 
 ## 主な技術スタック
 
@@ -14,12 +14,13 @@
 - Koin (依存性注入)
 - Cloud (コマンドフレームワーク)
 - MCCoroutine (非同期処理)
-- kotlinx.serialization (シリアライズ)
+- kotlinx.serialization (シリアライズ, HOCON 形式の設定ファイルの読み込み)
+- Exposed / PostgreSQL (移動中の動物を預けるデータベース)
 - Gradle (Kotlin DSL, バージョンは `gradle/libs.versions.toml` で管理) / Shadow (JAR 生成) / run-paper (開発サーバー)
 
 ### テスト
 - JUnit Jupiter / MockK / MockBukkit / koin-test (ユニットテスト, `paper/src/test/`)
-- [fukurou](https://github.com/morinoparty/fukurou) (実際の Paper サーバーとクライアントで動かす in-game テスト, `game-test/`。`.github/workflows/preview.yml` で PR ごとに実行される)
+- [fukurou](https://github.com/morinoparty/fukurou) (実際のプロキシ・Paper サーバー 2 台・クライアント・PostgreSQL で動かす in-game テスト, `paper/src/gameTest/`。`.github/workflows/preview.yml` で PR ごとに実行される)
 
 ### 品質管理
 - ktlint (フォーマット, `task check` で `ktlintFormat` を実行)

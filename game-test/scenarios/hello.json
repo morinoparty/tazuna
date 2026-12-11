@@ -1,8 +1,0 @@
-{
-  "name": "/tazuna replies with a greeting",
-  "steps": [
-    { "on": "Alice", "action": "chat", "text": "/tazuna" },
-    { "on": "Alice", "action": "wait_for_log", "pattern": "\\[CHAT\\] Hello from Tazuna!", "timeout": 10 },
-    { "on": "Alice", "action": "screenshot", "name": "hello" }
-  ]
-}

@@ -31,7 +31,7 @@
 - コードを書いた後は、`task build` を実行して、コードが正しくビルドされることを確認してください (ユニットテストも実行されます)。
 - フォーマットを整える場合は `task check` (`ktlintFormat` + ビルド) を実行してください。
 - ライセンスヘッダーの検証は `task license:check` で行えます。
-- ゲーム内の挙動を変更した場合は、必要に応じて `game-test/scenarios/` に fukurou のシナリオを追加してください (CI の `preview.yml` で実行されます)。
+- ゲーム内の挙動を変更した場合は、必要に応じて `paper/src/gameTest/` に fukurou のテストを追加してください (`task build` では実行されません。CI の `preview.yml` か `./gradlew :paper:gameTest` で実行します)。
 - `docs/` を変更した場合は、`cd docs && pnpm check && pnpm typecheck && pnpm build` を実行して確認してください。
 - 開発サーバーの起動: `task run` (Paper) / `task docs` (ドキュメント)
 
