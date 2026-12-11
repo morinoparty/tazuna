@@ -91,10 +91,20 @@ class SugoiTazunaTest {
         network.summon("villager")
         network.rightClickWithSugoiTazuna()
 
-        network.alice.awaitChat(Regex("すごい手綱は、この相手には使えません。"))
+        network.alice.awaitChat(Regex("You cannot use this item on that\\."))
         network.alice.screenshot("refused")
         assertEquals(listOf<String?>(null), network.res.animals().map { it.leashedTo })
         assertEquals(1, network.res.leads())
+    }
+
+    @Test
+    @DisplayName("Messages follow the language of each player")
+    suspend fun languages(network: TazunaNetwork) {
+        // 同じ場所に立つと、相手の体に隠れて動物をクリックできない
+        network.alice.teleport(-5.5, -60.0, 0.5)
+        network.assertLanguage(network.bob, "すごい手綱は、この相手には使えません。")
+        network.bob.teleport(5.5, -60.0, 0.5)
+        network.assertLanguage(network.alice, "You cannot use this item on that\\.")
     }
 
     @Test
@@ -131,10 +141,10 @@ class SugoiTazunaTest {
         val attributes =
             listOf("movement_speed" to 0.3123, "jump_strength" to 0.8765, "max_health" to 27.0)
                 .joinToString(",", "[", "]") { (key, value) -> """{id:"minecraft:$key",base:${value}d}""" }
-        // Variant 1027 は、3 (栗毛) + 4 x 256 (黒い斑点)
+        // Variant 1027 は、3 (栗毛) + 4 x 256 (黒い斑点)。傷ついた馬はときどき自然に回復するので、体力は満タンにする
         network.summon(
             "horse",
-            """Tame:1b,Owner:${intArray(network.alice.uuid)},Variant:1027,Health:13.5f,attributes:$attributes,""" +
+            """Tame:1b,Owner:${intArray(network.alice.uuid)},Variant:1027,Health:27f,attributes:$attributes,""" +
                 "equipment:{saddle:{id:saddle,count:1},body:{id:diamond_horse_armor,count:1}}",
         )
         val tied = network.tie("horse")
@@ -142,17 +152,18 @@ class SugoiTazunaTest {
         assertEquals(0.3123, horse.attributes["movement_speed"])
         assertEquals(0.8765, horse.attributes["jump_strength"])
         assertEquals(27.0, horse.attributes["max_health"])
-        assertEquals(13.5, horse.health)
+        assertEquals(27.0, horse.health)
         assertTrue("Variant:1027" in horse.data, horse.data.toString())
         assertTrue(horse.data.any { "saddle" in it && "diamond_horse_armor" in it }, horse.data.toString())
         network.assertMovesToMain(tied)
     }
 
     @Test
-    @DisplayName("A baby keeps its age and colour, and a rider that is not a target stays behind")
+    @DisplayName("A baby keeps its age, colour and lost health, and a rider that is not a target stays behind")
     suspend fun `baby and rider`(network: TazunaNetwork) {
-        network.summon("sheep", """Age:-24000,AgeLocked:1b,Color:6b""")
+        network.summon("sheep", """Age:-24000,AgeLocked:1b,Color:6b,Health:5.5f""")
         val sheep = network.tie("sheep")
+        assertEquals(5.5, sheep.single().health)
         assertTrue(sheep.single().data.containsAll(listOf("Age:-24000", "Color:6b")), sheep.toString())
         network.assertMovesToMain(sheep, "sheep")
 
@@ -253,7 +264,7 @@ class SugoiTazunaTest {
         // main ではつなげない
         network.summon("pig", server = network.main)
         network.rightClickWithSugoiTazuna(server = network.main)
-        network.alice.awaitChat(Regex("このサーバーでは、すごい手綱を使えません。"))
+        network.alice.awaitChat(Regex("You cannot use this item on this server\\."))
         network.alice.screenshot("refused-on-main")
         assertEquals(listOf<String?>(null, null), network.main.animals().map { it.leashedTo })
         assertEquals(1, network.main.leads(), "the item is kept")
@@ -395,6 +406,18 @@ class SugoiTazunaTest {
         assertEquals(0, res.leads(), "leads on res")
         tied.forEach { assertTrue(main.distanceTo(alice.name, it.uuid) < 3, "${it.type} is not next to Alice") }
         alice.screenshotAnimals("$name-arrived")
+    }
+
+    /** 使えなかったときに、[player] の言語で [refusal] が表示されることを確かめる */
+    private suspend fun TazunaNetwork.assertLanguage(
+        player: Player,
+        refusal: String,
+    ) {
+        summon("villager", player = player)
+        rightClickWithSugoiTazuna(player)
+        player.awaitChat(Regex(refusal))
+        player.screenshot("refused")
+        res.clear()
     }
 
     /** 次に main へ移動したときに現れる場所を決めて、res に戻る */

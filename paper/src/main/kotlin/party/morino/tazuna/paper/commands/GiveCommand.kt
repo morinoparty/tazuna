@@ -10,11 +10,13 @@
 package party.morino.tazuna.paper.commands
 
 import io.papermc.paper.command.brigadier.CommandSourceStack
+import net.kyori.adventure.text.minimessage.translation.Argument
 import org.bukkit.entity.Player
 import org.incendo.cloud.bukkit.parser.PlayerParser
 import org.incendo.cloud.paper.PaperCommandManager
 import org.incendo.cloud.parser.standard.IntegerParser
 import party.morino.tazuna.paper.item.SugoiTazuna
+import party.morino.tazuna.paper.translation.Translations.Companion.sendTranslated
 
 /**
  * 「すごい手綱」を渡すコマンド `/tazuna give <player> [amount]`
@@ -36,7 +38,11 @@ class GiveCommand(
                     val amount = context.getOrDefault("amount", 1)
                     // 持ち物に入りきらない分は足元に落ちる
                     player.give(SugoiTazuna.create(amount))
-                    context.sender().sender.sendRichMessage("${player.name} に${SugoiTazuna.NAME}を $amount 個渡しました。")
+                    context.sender().sender.sendTranslated(
+                        "tazuna.command.give.success",
+                        Argument.string("player", player.name),
+                        Argument.numeric("amount", amount),
+                    )
                 },
         )
     }

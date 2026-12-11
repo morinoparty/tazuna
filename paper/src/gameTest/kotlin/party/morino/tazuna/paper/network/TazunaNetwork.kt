@@ -17,6 +17,7 @@ import party.morino.fukurou.server.GameServer
 import party.morino.fukurou.server.ServerSpec
 import party.morino.fukurou.server.ServerType
 import party.morino.fukurou.server.velocity.Velocity
+import java.util.Locale
 import kotlin.io.path.Path
 import kotlin.io.path.readText
 
@@ -27,8 +28,8 @@ class TazunaNetwork : GameServerExtension() {
     /** 動物を連れて移動するプレイヤー。最初は res に参加する */
     val alice by player("Alice")
 
-    /** 同じサーバーに参加する、もう 1 人のプレイヤー */
-    val bob by player("Bob")
+    /** 同じサーバーに参加する、もう 1 人のプレイヤー。クライアントの言語は日本語 (Alice は英語) */
+    val bob by player("Bob", locale = Locale.JAPAN)
 
     /** 移動元のサーバー */
     val res: GameServer get() = server.backend("res")

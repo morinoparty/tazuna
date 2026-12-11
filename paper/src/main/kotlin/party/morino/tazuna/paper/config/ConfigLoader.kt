@@ -39,5 +39,5 @@ object ConfigLoader {
         return Hocon.decodeFromConfig(config)
     }
 
-    private val STRING_KEYS = listOf("database.url", "database.user", "database.password", "destination")
+    private val STRING_KEYS = listOf("database.url", "database.user", "database.password", "destination", "default-locale")
 }

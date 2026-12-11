@@ -26,8 +26,8 @@ import org.bukkit.persistence.PersistentDataType
  * 同じ印を、このアイテムでつないだ動物にも付ける。
  */
 object SugoiTazuna {
-    /** アイテムの表示名 */
-    const val NAME = "すごい手綱"
+    /** アイテムの表示名。言語ごとに変えると重ねられなくなるため、説明とともに日本語にそろえる */
+    private const val NAME = "すごい手綱"
 
     private val LORE =
         listOf("動物を右クリックしてつなぎ、そのままサーバーを移動すると連れて行けます。", "移動すると、なくなります。")
