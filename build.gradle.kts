@@ -28,6 +28,7 @@ group = "party.morino"
 
 buildscript {
     repositories {
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 }
@@ -39,7 +40,11 @@ allprojects {
     apply(plugin = "org.jetbrains.kotlin.jvm")
 
     repositories {
-        // fukurou は JitPack にしかなく、Maven Central に問い合わせると CI で 429 (Too Many Requests) になることがある
+        // Maven Central の Google Cloud Storage ミラー（settings.gradle.kts 参照）。429 を避けるため先に見る。
+        // fukurou は JitPack にしかなく、Maven Central とそのミラーに問い合わせると CI で 429 (Too Many Requests) になることがある
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") {
+            content { excludeModule("com.github.morinoparty", "fukurou") }
+        }
         mavenCentral { content { excludeModule("com.github.morinoparty", "fukurou") } }
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://oss.sonatype.org/content/groups/public/")
@@ -95,6 +100,7 @@ dependencies {
     implementation(kotlin("stdlib-jdk8"))
 }
 repositories {
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
 }
 kotlin {

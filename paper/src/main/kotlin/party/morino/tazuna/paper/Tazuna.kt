@@ -11,11 +11,19 @@ package party.morino.tazuna.paper
 
 import com.github.shynixn.mccoroutine.bukkit.SuspendingJavaPlugin
 import com.typesafe.config.ConfigException
+import io.papermc.paper.command.brigadier.CommandSourceStack
+import org.bukkit.command.CommandSender
+import org.incendo.cloud.CommandManager
+import org.incendo.cloud.SenderMapper
+import org.incendo.cloud.execution.ExecutionCoordinator
+import org.incendo.cloud.paper.LegacyPaperCommandManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
+import party.morino.tazuna.paper.commands.BukkitCommandSourceStack
+import party.morino.tazuna.paper.commands.GiveCommand
 import party.morino.tazuna.paper.config.ConfigLoader
 import party.morino.tazuna.paper.config.model.TazunaConfig
 import party.morino.tazuna.paper.listeners.TyingListener
@@ -25,13 +33,20 @@ import party.morino.tazuna.paper.transfer.ArrivalService
 import party.morino.tazuna.paper.transfer.DepartureService
 import party.morino.tazuna.paper.translation.Translations
 
-open class Tazuna :
-    SuspendingJavaPlugin(),
+/**
+ * @property registerLegacyCommands Cloud の Brigadier 連携が使えないサーバー（Minecraft 26.4 以降）で、
+ *  コマンドを Bukkit のコマンドマップに登録するかどうか（[TazunaBootstrap] が決める）
+ */
+open class Tazuna(
+    private val registerLegacyCommands: Boolean = false,
+) : SuspendingJavaPlugin(),
     KoinComponent {
     // 設定の誤りで起動をやめた場合は、停止時に片付けるものがない
     private var started = false
 
     override suspend fun onEnableAsync() {
+        // 中断する前（メインスレッドで有効化している間）に登録する
+        if (registerLegacyCommands) GiveCommand(createLegacyCommandManager()).register()
         val config = loadConfig()
         if (config == null) {
             server.pluginManager.disablePlugin(this)
@@ -95,6 +110,25 @@ open class Tazuna :
         if (getOrNull() == null) GlobalContext.startKoin {}
         GlobalContext.loadKoinModules(appModule)
     }
+
+    /**
+     * Bukkit のコマンドマップにコマンドを登録する Cloud のマネージャーを作る
+     *
+     * コマンドの実装は [CommandSourceStack] を受け取るため、送信者は [BukkitCommandSourceStack] で包む。
+     * Brigadier の連携（registerBrigadier）は cloud-paper が 26.4 で失敗する部分なので使わない。
+     * TODO: cloud-minecraft が 26.4 に対応したら (https://github.com/Incendo/cloud-minecraft/pull/175) 削除する
+     */
+    @Suppress("UnstableApiUsage")
+    private fun createLegacyCommandManager(): CommandManager<CommandSourceStack> =
+        LegacyPaperCommandManager(
+            this,
+            // アイテムを渡す処理はメインスレッドで行う必要がある
+            ExecutionCoordinator.simpleCoordinator(),
+            SenderMapper.create<CommandSender, CommandSourceStack>(
+                { sender -> BukkitCommandSourceStack(sender) },
+                { stack -> stack.sender },
+            ),
+        )
 
     private companion object {
         const val CONFIG_FILE = "config.conf"
