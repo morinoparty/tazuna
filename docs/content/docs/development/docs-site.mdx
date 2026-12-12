@@ -49,7 +49,17 @@ CI (`check_pull_request.yml` の `docs` ジョブ) でも `pnpm check:ci` と `p
 1. `content/docs/` の該当するディレクトリに MDX ファイルを追加します。
 2. 同じディレクトリの `meta.json` の `pages` にファイル名 (拡張子なし) を追加します。
 
-MDX では、`mermaid` のコードブロックで図を描けるほか、`:::note` や `:::warning` などのディレクティブで注意書きを表示できます。
+MDX では、`:::note` や `:::warning` などのディレクティブで注意書きを表示できます。
+
+### Mermaid の図を使う
+
+Mermaid はビルドすると 100 以上のファイル (数 MB) を出力し、プレビューのアップロード量が増えるため、使っているページがない今は含めていません。
+`mermaid` のコードブロックで図を描きたい場合は、次の手順で追加してください。
+
+1. `pnpm add mermaid` で依存を追加します。
+2. [Fumadocs の Mermaid のページ](https://www.fumadocs.dev/docs/markdown/mermaid) にあるレンダラーを `src/components/mdx/mermaid.tsx` として追加します。
+3. `src/components/mdx.tsx` の `getMDXComponents` に `Mermaid` を追加します。
+4. `source.config.ts` の `remarkPlugins` に `remarkMdxMermaid` (`fumadocs-core/mdx-plugins`) を追加し、`mermaid` のコードブロックを `<Mermaid>` に変換します。
 
 ### アイコン
 

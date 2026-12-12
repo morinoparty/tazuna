@@ -53,15 +53,21 @@ fun isBundled(
 ): Boolean =
     // common / api モジュール
     group == "party.morino" ||
-        // スナップショット版 (cloud など) は Paper が参照する Maven Central のミラーにない
+        // スナップショット版は Paper が参照する Maven Central のミラーにない (cloud はリリース版を使い、実行時に取得させる)
         version.endsWith("-SNAPSHOT")
+
+// 実行時に使わない依存 (コンパイル時だけ使うアノテーション) は取得させない
+fun isCompileOnlyAnnotation(
+    group: String,
+    module: String,
+): Boolean = group == "org.jetbrains" && module == "annotations"
 
 // runtimeClasspath のうち同梱しない外部依存 (KMP は解決済みの -jvm アーティファクトになる)
 val runtimeLibraries =
     configurations.runtimeClasspath.map { configuration ->
         configuration.incoming.artifacts.artifacts
             .mapNotNull { it.id.componentIdentifier as? ModuleComponentIdentifier }
-            .filterNot { isBundled(it.group, it.version) }
+            .filterNot { isBundled(it.group, it.version) || isCompileOnlyAnnotation(it.group, it.module) }
             .map { "${it.group}:${it.module}:${it.version}" }
             .distinct()
     }

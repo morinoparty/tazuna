@@ -1,4 +1,4 @@
-import { remarkDirectiveAdmonition, remarkMdxMermaid } from "fumadocs-core/mdx-plugins";
+import { remarkDirectiveAdmonition } from "fumadocs-core/mdx-plugins";
 import { defineConfig } from "fumadocs-mdx/config";
 import remarkDirective from "remark-directive";
 
@@ -6,7 +6,7 @@ import remarkDirective from "remark-directive";
 // ここではすべての MDX に共通する設定だけを置く
 export default defineConfig({
     mdxOptions: {
-        // ```mermaid のコードブロックと :::note などのディレクティブを使えるようにする
-        remarkPlugins: [remarkMdxMermaid, remarkDirective, remarkDirectiveAdmonition],
+        // :::note などのディレクティブを使えるようにする
+        remarkPlugins: [remarkDirective, remarkDirectiveAdmonition],
     },
 });
