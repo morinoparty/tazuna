@@ -15,6 +15,16 @@ description: ビルドキャッシュと configuration cache によるビルド�
 CI では `gradle/actions/setup-gradle` が `GRADLE_USER_HOME` をジョブ間で保存するため、ビルドキャッシュも引き継がれます。
 main ブランチへのプッシュで `Check pull request` ワークフローがビルドしてキャッシュを保存し、プルリクエストではそのキャッシュを読み取り専用で利用します。
 
+すべてのワークフローで `setup-gradle` (v6) に `cache-provider: enhanced` を指定し、Gradle の enhanced キャッシュを使います。
+enhanced キャッシュを使うことで [Gradle の Terms of Use](https://gradle.com/legal/terms-of-use/) に同意したことになります。
+
+```yaml
+- uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+  with:
+    # Gradle の Terms of Use (https://gradle.com/legal/terms-of-use/) に同意して enhanced のキャッシュを使う
+    cache-provider: enhanced
+```
+
 | 状態 | `Check pull request` のビルド時間 (目安) |
 |------|---------------------------------------|
 | キャッシュなし | 約 40〜50 秒 |
