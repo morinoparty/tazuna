@@ -152,16 +152,16 @@ Dokka の API ドキュメントは `./gradlew dokkaGenerate` で `docs/public/d
 
 ## 実行時ライブラリ
 
-プラグインの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`TazunaLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 1MB)。
+プラグインの JAR には Kotlin 標準ライブラリや Koin などの依存を同梱せず、`TazunaLoader` がサーバー起動時に Maven Central のミラーから取得します (JAR は約 9MB → 約 125KB)。
 取得するライブラリの一覧 (`paper-libraries.txt`) はビルド時に `runtimeClasspath` から自動生成されます。
-`party.morino` のモジュールと `-SNAPSHOT` 版 (cloud など) のみ JAR に同梱します。条件は `paper/build.gradle.kts` の `isBundled` で変更できます。
+`party.morino` のモジュールと `-SNAPSHOT` 版のみ JAR に同梱します (cloud もリリース版を実行時に取得します)。条件は `paper/build.gradle.kts` の `isBundled` で変更できます。
 
 ## GitHub Actions
 
 | ワークフロー | トリガー | 説明 |
 |-------------|---------|------|
 | `check_pull_request.yml` | Pull Request / Push to main | ビルドチェック・実行時ライブラリがミラーに存在するかの確認・docs の lint / 整形 / 型チェック (`pnpm check:ci` / `pnpm typecheck`) |
-| `preview.yml` | Pull Request | プレビュービルド・fukurou の in-game テスト・S3 アップロード・PR コメント |
+| `preview.yml` | Pull Request | プレビュービルド・fukurou の in-game テスト・S3 アップロード・PR コメント (アップロードする内容は docs の Preview Uploads を参照) |
 | `upload.yml` | Release published | GitHub Release に JAR をアップロード |
 | `release.yml` | Push to main | Release Drafter でドラフトリリース作成 |
 | `deploy_docs.yml` | Push to main (docs/) | GitHub Pages にドキュメントデプロイ |
