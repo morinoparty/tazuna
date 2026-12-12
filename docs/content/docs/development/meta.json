@@ -5,6 +5,7 @@
         "build-constants",
         "license-header",
         "game-test",
+        "preview-uploads",
         "build-performance",
         "docs-site",
         "orca-setup"
