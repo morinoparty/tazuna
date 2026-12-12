@@ -189,6 +189,7 @@ jobs:
 
   # in-game テスト: fukurou で、実際のプロキシ・Paper サーバー 2 台・クライアントを動かす
   # 対象バージョンを解決する (paper-plugin.yml の apiVersion が 26.3 のため 26.3 以降。27.x が出たら上限を指定して 26.x に絞る)
+  # 26.4 の Paper はまだ alpha のビルドしかないため、alpha まで受け入れる (安定版があるバージョンでは最新の安定版が選ばれる)
   game-test-versions:
     needs: setup
     runs-on: ubuntu-24.04
@@ -199,6 +200,7 @@ jobs:
         id: versions
         with:
           minecraft-version: 26.3-
+          paper-channel: alpha
 
   # paper/src/gameTest のテストを実行する (プラグインの JAR もこのジョブの Gradle がビルドする)
   game-test:
@@ -234,6 +236,7 @@ jobs:
         with:
           accept-eula: "true" # Minecraft EULA に同意する: https://aka.ms/MinecraftEULA
           minecraft-version: ${{ matrix.minecraft-version }}
+          paper-channel: alpha # game-test-versions と同じ
           gradle-task: :paper:gameTest
           java-version: "25" # ツールチェーンと同じ版
 
