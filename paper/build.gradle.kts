@@ -34,6 +34,8 @@ dependencies {
     // サーバー間で動物を受け渡すデータベース
     implementation(libs.bundles.database)
     implementation(libs.bundles.coroutines.bukkit)
+    // 以前のもりぱボールの中身の読み込み。Paper の Adventure には含まれていない
+    implementation(libs.adventure.nbt)
 
     // JARにバンドル
     implementation(libs.koin.core)

@@ -215,7 +215,7 @@ jobs:
     permissions:
       contents: read
     # 10 + 3 x (サーバー数 - 1) + テスト数 分に余裕を足す (fukurou の docs/usage.md の "Estimating timeout-minutes" を参照)
-    timeout-minutes: 40
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

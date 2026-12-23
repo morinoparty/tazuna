@@ -2,8 +2,9 @@
 「Tazuna」という、Minecraftのプラグインです。1 回使い切りのアイテム「すごい手綱」で、動物をサーバー間で一方通行に移動させます (例: res → main)。Paper 向けのマルチモジュール構成です。
 
 - プロキシ配下の Paper サーバーで動作します。配布するのは Paper プラグインだけで、プロキシ側の専用プラグインは作りません。
-- アイテム自体には動物のデータを保存しません (ステートレス)。
+- 「すごい手綱」のアイテム自体には動物のデータを保存しません (ステートレス)。
 - 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
+- 以前のデータパック (`moripa_ball`) と MobBall のボールは、投げると中身のモブを出せます (`compat` パッケージ)。移行期間のための機能で、`restore-moripa-ball` で無効にできます。
 - 移動中の動物は PostgreSQL に預けます。ほかの外部ストア (Redis など) は使用しません。
 
 ## 主な技術スタック
@@ -15,6 +16,7 @@
 - Cloud (コマンドフレームワーク)
 - MCCoroutine (非同期処理)
 - kotlinx.serialization (シリアライズ, HOCON 形式の設定ファイルの読み込み)
+- adventure-nbt (以前のボールの中身の読み込み)
 - Exposed / PostgreSQL (移動中の動物を預けるデータベース)
 - Gradle (Kotlin DSL, バージョンは `gradle/libs.versions.toml` で管理) / Shadow (JAR 生成) / run-paper (開発サーバー)
 

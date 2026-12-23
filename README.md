@@ -4,8 +4,9 @@ morinoparty の Minecraft ネットワーク向けの Paper プラグインで�
 1 回使い切りのアイテム「すごい手綱」で、動物を別のサーバーへ一方通行で移動させます (例: res → main)。
 
 - 同じ Velocity プロキシに接続された Paper サーバー間での移動を対象とします。導入するのは Paper プラグインだけで、プロキシ側に専用のプラグインは必要ありません。
-- アイテム自体には動物のデータを保存しません。移動中の動物は、両方のサーバーから接続できる PostgreSQL に預けます。
+- 「すごい手綱」のアイテム自体には動物のデータを保存しません。移動中の動物は、両方のサーバーから接続できる PostgreSQL に預けます。
 - 移動の対象にできるエンティティの種類は、HOCON 形式の `config.conf` で設定します。
+- 以前のデータパック (`moripa_ball`) と MobBall のボールを投げて、中身のモブを出せます。詳しくは `docs/content/docs/introduction/moripa-ball.mdx` を参照してください。
 
 ## 使い方
 
@@ -37,6 +38,7 @@ morinoparty の Minecraft ネットワーク向けの Paper プラグインで�
 - **Koin** - 依存性注入
 - **MCCoroutine** - Kotlin Coroutines の Minecraft 統合
 - **kotlinx.serialization** - シリアライズ・設定ファイル (HOCON) の読み込み
+- **adventure-nbt** - 以前のもりぱボールの中身の読み込み
 - **Exposed** / **PostgreSQL JDBC Driver** - 移動中の動物を預けるデータベースへの接続
 - **Shadow** / **run-paper** / **resource-factory** - JAR 生成・開発サーバー・`paper-plugin.yml` の生成
 

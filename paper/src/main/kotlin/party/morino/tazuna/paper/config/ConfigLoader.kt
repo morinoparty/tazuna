@@ -35,9 +35,14 @@ object ConfigLoader {
         STRING_KEYS.filter(config::hasPath).forEach {
             require(config.getValue(it).valueType() == ConfigValueType.STRING) { "$it must be a quoted string" }
         }
+        if (config.hasPath(RESTORE_MORIPA_BALL)) {
+            require(config.getValue(RESTORE_MORIPA_BALL).valueType() == ConfigValueType.BOOLEAN) { "$RESTORE_MORIPA_BALL must be true or false" }
+        }
         config.getStringList("target-entities")
         return Hocon.decodeFromConfig(config)
     }
+
+    private const val RESTORE_MORIPA_BALL = "restore-moripa-ball"
 
     private val STRING_KEYS = listOf("database.url", "database.user", "database.password", "destination", "default-locale")
 }

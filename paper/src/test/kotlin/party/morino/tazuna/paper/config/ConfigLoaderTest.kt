@@ -21,6 +21,8 @@ import party.morino.tazuna.paper.config.model.TazunaConfig
 import java.io.File
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 // エンティティの種類の変換に Bukkit のレジストリが必要
 @ExtendWith(TazunaTest::class)
@@ -35,6 +37,18 @@ class ConfigLoaderTest {
 
         assertEquals(null, config.destination)
         assertEquals(38, config.targetTypes.size)
+        assertTrue(config.restoreMoripaBall)
+    }
+
+    @Test
+    @DisplayName("Balls are restored unless disabled")
+    fun loadsRestoreMoripaBall() {
+        val required = "$DATABASE\ntarget-entities = []"
+        assertTrue(load(required).restoreMoripaBall)
+        assertFalse(load("$required\nrestore-moripa-ball = false").restoreMoripaBall)
+
+        val wrongType = assertThrows<IllegalArgumentException> { load("$required\nrestore-moripa-ball = 1") }
+        assertContains(wrongType.message.orEmpty(), "restore-moripa-ball")
     }
 
     @Test
