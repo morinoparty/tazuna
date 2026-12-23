@@ -32,13 +32,16 @@ import java.util.logging.Logger
  */
 class Translations(
     private val directory: File,
-    private val defaultLocale: String,
+    private val defaultLocale: () -> String,
     private val logger: Logger,
 ) {
-    private val store = MiniMessageTranslationStore.create(Key.key("tazuna", "translations"))
+    // 登録中の翻訳。同じキーを登録し直すと例外になるため、読み込むたびに作り直す
+    private var store: MiniMessageTranslationStore? = null
 
-    /** 翻訳を読み込んで登録する */
+    /** 翻訳を読み込んで登録する。登録済みの翻訳があれば置き換える */
     fun load() {
+        val store = MiniMessageTranslationStore.create(Key.key("tazuna", "translations"))
+        val defaultLocale = defaultLocale()
         val added = directory.listFiles { file -> file.extension == "properties" }.orEmpty().map { it.nameWithoutExtension }
         val translations =
             (BUNDLED + added)
@@ -54,12 +57,15 @@ class Translations(
                 logger.warning("default-locale '$defaultLocale' has no translations, using $it. Available: ${translations.keys}")
             },
         )
+        unload()
         GlobalTranslator.translator().addSource(store)
+        this.store = store
     }
 
     /** 登録を外す */
     fun unload() {
-        GlobalTranslator.translator().removeSource(store)
+        store?.let(GlobalTranslator.translator()::removeSource)
+        store = null
     }
 
     private fun bundled(name: String): Map<String, String> =
@@ -71,12 +77,21 @@ class Translations(
         if (!file.isFile) return emptyMap()
         return try {
             if (locale(name) == null) throw IOException("the name must be like ja_JP or en")
-            file.reader().use(::read)
+            file.reader().use(::read).also { warnUnknownKeys(file, it.keys) }
         } catch (e: IOException) {
             emptyMap<String, String>().also { logger.warning("Ignoring $file: ${e.message}") }
         } catch (e: IllegalArgumentException) {
             emptyMap<String, String>().also { logger.warning("Ignoring $file: ${e.message}") }
         }
+    }
+
+    /** 使われないキーは、書き間違いに気付けるように知らせる */
+    private fun warnUnknownKeys(
+        file: File,
+        keys: Set<String>,
+    ) {
+        val unknown = keys - bundled(BUNDLED.first()).keys
+        if (unknown.isNotEmpty()) logger.warning("$file has unknown keys: ${unknown.sorted()}")
     }
 
     private fun read(reader: Reader): Map<String, String> =

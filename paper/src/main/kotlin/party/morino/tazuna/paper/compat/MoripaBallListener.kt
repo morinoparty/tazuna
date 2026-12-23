@@ -22,6 +22,7 @@ import org.bukkit.event.block.BlockDispenseEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.event.player.PlayerInteractEvent
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import party.morino.tazuna.paper.Tazuna
 import party.morino.tazuna.paper.compat.model.MoripaBall
@@ -38,7 +39,9 @@ class MoripaBallListener :
     Listener,
     KoinComponent {
     private val plugin: Tazuna by inject()
-    private val config: TazunaConfig by inject()
+
+    // 再読み込みした設定を使うため、毎回取り出す
+    private val config: TazunaConfig get() = get()
 
     /** 中身を出せないボールを投げさせない */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

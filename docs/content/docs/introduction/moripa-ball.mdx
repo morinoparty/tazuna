@@ -41,7 +41,7 @@ Tazuna は、以前の「もりぱボール」のデータパック (`moripa_bal
 - 保護プラグインなどが、ボールの着弾やモブの出現を取り消した
 - 中身を復元できなかった (原因はサーバーのログに出力されます)
 - 難易度がピースフルで、中身が敵対的なモブである
-- 飛んでいる間にサーバーが再起動し、`restore-moripa-ball` が `false` になった
+- 飛んでいる間に、`restore-moripa-ball` が `false` になった
 
 持ち物がいっぱいのときは、足元に落ちます。
 投げたプレイヤーがオフラインか、倒れているときは、ボールがあった場所に落ちます。このアイテムは、溶岩や時間の経過ではなくなりません。
@@ -61,7 +61,7 @@ Tazuna は、以前の「もりぱボール」のデータパック (`moripa_bal
 
 ## 移行期間を終える
 
-`config.conf` の `restore-moripa-ball` を `false` にして、サーバーを再起動します。
+`config.conf` の `restore-moripa-ball` を `false` にして、`/tazuna reload` を実行します。
 
 ```text
 restore-moripa-ball = false

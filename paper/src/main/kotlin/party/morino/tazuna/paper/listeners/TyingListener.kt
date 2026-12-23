@@ -27,6 +27,7 @@ import org.bukkit.event.entity.PlayerLeashEntityEvent
 import org.bukkit.event.player.PlayerInteractEntityEvent
 import org.bukkit.inventory.EquipmentSlot
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import party.morino.tazuna.paper.config.model.TazunaConfig
 import party.morino.tazuna.paper.item.SugoiTazuna
@@ -43,7 +44,9 @@ import java.util.UUID
 class TyingListener :
     Listener,
     KoinComponent {
-    private val config: TazunaConfig by inject()
+
+    // 再読み込みした設定を使うため、毎回取り出す
+    private val config: TazunaConfig get() = get()
     private val serverName: ServerName by inject()
 
     // 最後に処理したクリック。同じクリックがもう片方の手でも届いたときに無視するために覚えておく

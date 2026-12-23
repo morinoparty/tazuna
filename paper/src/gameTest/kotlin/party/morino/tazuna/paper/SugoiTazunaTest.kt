@@ -98,6 +98,21 @@ class SugoiTazunaTest {
     }
 
     @Test
+    @DisplayName("Operators can reload the config and translations")
+    suspend fun `reload command`(network: TazunaNetwork) {
+        network.alice.op()
+        try {
+            network.alice.sendCommand("tazuna reload")
+            network.alice.awaitChat(Regex("Reloaded config\\.conf and the translations\\."))
+        } finally {
+            network.alice.deop()
+        }
+        // 読み込み直したあとも、同じ設定で移動できる
+        network.summon("cow")
+        network.assertMovesToMain(network.tie("cow"))
+    }
+
+    @Test
     @DisplayName("Messages follow the language of each player")
     suspend fun languages(network: TazunaNetwork) {
         // 同じ場所に立つと、相手の体に隠れて動物をクリックできない

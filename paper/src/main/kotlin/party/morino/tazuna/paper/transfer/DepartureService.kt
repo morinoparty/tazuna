@@ -20,6 +20,7 @@ import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.player.PlayerQuitEvent
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import party.morino.tazuna.paper.Tazuna
 import party.morino.tazuna.paper.config.model.TazunaConfig
@@ -40,7 +41,9 @@ class DepartureService :
     Listener,
     KoinComponent {
     private val plugin: Tazuna by inject()
-    private val config: TazunaConfig by inject()
+
+    // 再読み込みした設定を使うため、毎回取り出す
+    private val config: TazunaConfig get() = get()
     private val serverName: ServerName by inject()
     private val store: AnimalStore by inject()
 

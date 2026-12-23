@@ -91,14 +91,14 @@ class TranslationsTest {
                 .filter { it.extension == "kt" }
                 .flatMap { KEY.findAll(it.readText()).map { match -> match.groupValues[1] } }
                 // 権限は翻訳キーではない
-                .filterNot { it == "tazuna.command.give" }
+                .filterNot { it in setOf("tazuna.command.give", "tazuna.command.reload") }
                 .toSet()
         assertEquals(used, keys("ja_JP"))
         assertEquals(used, keys("en_US"))
     }
 
     private fun load(defaultLocale: String = "ja_JP") {
-        translations = Translations(directory, defaultLocale, Logger.getAnonymousLogger()).also { it.load() }
+        translations = Translations(directory, { defaultLocale }, Logger.getAnonymousLogger()).also { it.load() }
     }
 
     private fun keys(name: String): Set<String> =
