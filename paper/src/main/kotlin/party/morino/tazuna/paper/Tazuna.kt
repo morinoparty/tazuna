@@ -24,6 +24,8 @@ import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
 import party.morino.tazuna.paper.commands.BukkitCommandSourceStack
 import party.morino.tazuna.paper.commands.GiveCommand
+import party.morino.tazuna.paper.compat.MoripaBallLanding
+import party.morino.tazuna.paper.compat.MoripaBallListener
 import party.morino.tazuna.paper.config.ConfigLoader
 import party.morino.tazuna.paper.config.model.TazunaConfig
 import party.morino.tazuna.paper.listeners.TyingListener
@@ -55,7 +57,7 @@ open class Tazuna(
         setupKoin(config)
         get<Translations>().load()
         get<ServerName>().registerChannels()
-        listOf(get<ServerName>(), TyingListener(), get<DepartureService>())
+        listOf(get<ServerName>(), TyingListener(), MoripaBallListener(), MoripaBallLanding(), get<DepartureService>())
             .forEach { server.pluginManager.registerEvents(it, this) }
         get<ArrivalService>().start()
         started = true

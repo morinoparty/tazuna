@@ -10,10 +10,7 @@
 package party.morino.tazuna.paper.transfer
 
 import org.bukkit.Bukkit
-import org.bukkit.entity.Entity
 import org.bukkit.entity.LivingEntity
-import org.bukkit.entity.Mob
-import org.bukkit.util.Vector
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import party.morino.tazuna.paper.Tazuna
@@ -110,7 +107,7 @@ class ArrivalService : KoinComponent {
         val entity =
             runCatching {
                 val entity = Bukkit.getUnsafe().deserializeEntity(animal.data, player.world, true, true)
-                settle(entity)
+                entity.settle()
                 val spot = ArrivalSpot.find(entity, player.location)
                 if (spot == null) {
                     // 調べるたびに送り直すので、待っている間は表示され続ける
@@ -133,16 +130,6 @@ class ArrivalService : KoinComponent {
             }
         }
         return true
-    }
-
-    /** 乗っている動物も含めて、到着した直後に消えたり、落下のダメージを受けたりしないようにする */
-    private fun settle(entity: Entity) {
-        // つながれていない動物は、プレイヤーから離れると自然に消えることがある
-        if (entity is Mob) entity.removeWhenFarAway = false
-        // 落下やジャンプの途中で預けられていることがある
-        entity.velocity = Vector()
-        entity.fallDistance = 0f
-        entity.passengers.forEach(::settle)
     }
 
     private companion object {

@@ -24,6 +24,7 @@ import org.bukkit.entity.Mob
  * @property destination 移動先のサーバー名。null の場合、このサーバーから動物を連れ出せない
  * @property targetEntities 「すごい手綱」を付けられるエンティティの種類の名前
  * @property defaultLocale 翻訳のない言語のプレイヤーとコンソールに使う言語
+ * @property restoreMoripaBall 以前のデータパックか MobBall のボールを投げて、中身のモブを出せるか
  */
 @Serializable
 data class TazunaConfig(
@@ -33,6 +34,8 @@ data class TazunaConfig(
     val targetEntities: List<String>,
     @SerialName("default-locale")
     val defaultLocale: String = "ja_JP",
+    @SerialName("restore-moripa-ball")
+    val restoreMoripaBall: Boolean = true,
 ) {
     /** [targetEntities] を Bukkit の種類に変換したもの */
     @Transient

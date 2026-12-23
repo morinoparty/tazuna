@@ -15,7 +15,9 @@ description: fukurou を使って、実際のサーバーとクライアント�
 | ファイル | 役割 |
 |---------|------|
 | `paper/build.gradle.kts` | `gameTest` タスクの定義。配布するものと同じ JAR をサーバーに入れる |
-| `paper/src/gameTest/.../SugoiTazunaTest.kt` | テスト |
+| `paper/src/gameTest/.../SugoiTazunaTest.kt` | 「すごい手綱」のテスト |
+| `paper/src/gameTest/.../MoripaBallTest.kt` | 以前のデータパックと MobBall のボールのテスト |
+| `paper/src/gameTest/.../network/BallQueries.kt` | ボールを渡す関数と、サーバー上のボールを調べる関数 |
 | `paper/src/gameTest/.../network/TazunaNetwork.kt` | サーバー、プレイヤー、`config.conf` の定義 |
 | `paper/src/gameTest/.../network/TestDatabase.kt` | PostgreSQL への接続 |
 | `paper/src/gameTest/.../network/AnimalQueries.kt` | サーバー上の動物とリードを調べる関数 |
@@ -40,6 +42,15 @@ description: fukurou を使って、実際のサーバーとクライアント�
 | `refused entity` | 対象外の村人はつなげず、アイテムが減らない |
 | `languages` | 英語と日本語のクライアントに、それぞれの言語でメッセージが表示される |
 | `enchantments` | 以前のデータパックのエンチャントが、両方のサーバーに登録されている |
+| `datapack ball` / `mobball in the off hand` | どちらの形式のボールも、投げた人から離れた落下地点でモブを出し、ちょうど 1 個だけ減る。乗っているモブも、落ちた場所に現れる。つながれていたモブを出しても、リードは増えない |
+| `refused rider` | 乗っている 2 体のうち 1 体の出現が拒否されたら、ほかのモブも残さず、ボールごと戻る |
+| `low corridor` | 通路に収まらないラクダはボールごと戻り、収まる村人は突き当たりの壁の手前に現れる |
+| `deflected ball` | ブリーズがはね返したボールから、モブが 1 体だけ出る |
+| `peaceful world` | ピースフルでは消えてしまうゾンビは、ボールごと戻る |
+| `removed in flight` | 飛んでいる間に取り除かれたボールは投げた人に戻り、投げた人がいなければその場に落ちる |
+| `empty balls` | 空のボールは投げられず、普通の雪玉は投げられる |
+| `disguised ball` | データパックがスライムボールに変えたままのボールを、元に戻して投げられる |
+| `creative mode` | クリエイティブモードではボールが減らず、失敗しても増えない |
 
 移動の前後では、UUID、すべての能力値、体力、飼い主、チェストの中身と、毛色や種類などの保存データを比べます。
 つないだところと到着したところは、テストごとにスクリーンショットを撮ります。
@@ -84,7 +95,7 @@ fukurou は、ライブラリ (`gradle/libs.versions.toml` の `fukurou`) と、
 
 ## タイムアウト
 
-`game-test` ジョブの `timeout-minutes` は 40 分です。
+`game-test` ジョブの `timeout-minutes` は 50 分です。
 fukurou のドキュメントでは、`10 + 3 × (サーバー数 - 1) + (テスト数)` 分を目安としています。
 テストを増やした場合は、この値も見直してください。
 
