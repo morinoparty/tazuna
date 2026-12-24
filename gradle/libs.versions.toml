@@ -49,7 +49,7 @@ koin-test = { group = "io.insert-koin", name = "koin-test", version.ref = "koin"
 koin-test-junit5 = { group = "io.insert-koin", name = "koin-test-junit5", version.ref = "koin" }
 
 [plugins]
-run-paper = { id = "xyz.jpenilla.run-paper", version = "3.1.0" }
+run-paper = { id = "xyz.jpenilla.run-paper", version = "3.2.0" }
 resource-factory = { id = "xyz.jpenilla.resource-factory", version = "1.5.0" }
 shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
