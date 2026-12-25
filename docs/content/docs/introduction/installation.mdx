@@ -25,7 +25,7 @@ Paper は自分のサーバー名を知らないため、Tazuna はプロキシ�
 2. プラグインの JAR を両方のサーバーの `plugins/` に入れて起動します。`plugins/Tazuna/config.conf` が作成されます。
 3. 両方の `config.conf` に、同じデータベースの接続先を設定します。
 4. 移動元の `config.conf` だけに `destination` を設定します。
-5. 両方のサーバーを再起動します。設定の再読み込みコマンドはありません。
+5. 両方のサーバーを再起動します。そのあとの設定の変更は、`/tazuna reload` で反映できます。`database` の変更だけは、もう一度再起動が必要です。
 
 ## config.conf
 
@@ -71,5 +71,6 @@ target-entities = [
 | コマンド | 権限 | 内容 |
 |---------|------|------|
 | `/tazuna give <player> [amount]` | `tazuna.command.give` (既定ではオペレーターのみ) | 「すごい手綱」を渡します。`amount` は 1 から 64 で、省略すると 1 個です |
+| `/tazuna reload` | `tazuna.command.reload` (既定ではオペレーターのみ) | `config.conf` と翻訳を読み込み直します。`config.conf` に誤りがある場合は、理由を表示して今の設定のまま動作します |
 
 「すごい手綱」のレシピはありません。

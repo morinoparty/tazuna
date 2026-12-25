@@ -16,6 +16,8 @@ morinoparty の Minecraft ネットワーク向けの Paper プラグインで�
 4. `/tazuna give <player> [amount]` (権限: `tazuna.command.give`) で「すごい手綱」を渡します。
 5. プレイヤーが「すごい手綱」で動物をつなぎ、つないだままサーバーを移動すると、動物が移動先に現れます。
 
+設定と翻訳の変更は、`/tazuna reload` (権限: `tazuna.command.reload`) で反映できます。`database` の変更だけは再起動が必要です。
+
 設定項目や詳しい挙動、既知の制限は、ドキュメントの「導入と設定」(`docs/content/docs/introduction/installation.mdx`) と「すごい手綱」(`docs/content/docs/introduction/sugoi-tazuna.mdx`) を参照してください。
 
 ## モジュール構成

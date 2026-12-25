@@ -23,6 +23,7 @@ import org.bukkit.event.entity.ProjectileHitEvent
 import org.bukkit.persistence.PersistentDataType
 import org.bukkit.util.Vector
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import party.morino.tazuna.paper.Tazuna
 import party.morino.tazuna.paper.compat.model.MoripaBall
@@ -43,7 +44,9 @@ class MoripaBallLanding :
     Listener,
     KoinComponent {
     private val plugin: Tazuna by inject()
-    private val config: TazunaConfig by inject()
+
+    // 再読み込みした設定を使うため、毎回取り出す
+    private val config: TazunaConfig get() = get()
 
     // 最後に何かに当たった雪玉。当たった直後に、同じ雪玉の EntityRemoveEvent が届く
     private var lastHit: Hit? = null

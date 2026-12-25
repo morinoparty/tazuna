@@ -24,6 +24,7 @@ import org.koin.core.context.GlobalContext.getOrNull
 import org.koin.dsl.module
 import party.morino.tazuna.paper.commands.BukkitCommandSourceStack
 import party.morino.tazuna.paper.commands.GiveCommand
+import party.morino.tazuna.paper.commands.ReloadCommand
 import party.morino.tazuna.paper.compat.MoripaBallLanding
 import party.morino.tazuna.paper.compat.MoripaBallListener
 import party.morino.tazuna.paper.config.ConfigLoader
@@ -48,8 +49,12 @@ open class Tazuna(
 
     override suspend fun onEnableAsync() {
         // 中断する前（メインスレッドで有効化している間）に登録する
-        if (registerLegacyCommands) GiveCommand(createLegacyCommandManager()).register()
-        val config = loadConfig()
+        if (registerLegacyCommands) {
+            val commandManager = createLegacyCommandManager()
+            GiveCommand(commandManager).register()
+            ReloadCommand(commandManager).register()
+        }
+        val config = loadConfig().getOrNull()
         if (config == null) {
             server.pluginManager.disablePlugin(this)
             return
@@ -78,21 +83,39 @@ open class Tazuna(
     /**
      * config.conf を読み込む。なければ既定のファイルを書き出す
      *
-     * @return 読み込んだ設定。誤りがある場合は、原因を記録して null を返す
+     * @return 読み込んだ設定。誤りがある場合は、原因を記録して失敗を返す
      */
-    private fun loadConfig(): TazunaConfig? {
+    private fun loadConfig(): Result<TazunaConfig> {
         val file = dataFolder.resolve(CONFIG_FILE)
         if (!file.exists()) saveResource(CONFIG_FILE, false)
         return try {
-            ConfigLoader.load(file)
+            Result.success(ConfigLoader.load(file))
         } catch (e: ConfigException) {
-            logger.severe("$CONFIG_FILE is invalid: ${e.message}")
-            null
+            invalidConfig(e)
         } catch (e: IllegalArgumentException) {
-            logger.severe("$CONFIG_FILE is invalid: ${e.message}")
-            null
+            invalidConfig(e)
         }
     }
+
+    private fun invalidConfig(cause: Exception): Result<TazunaConfig> {
+        logger.severe("$CONFIG_FILE is invalid: ${cause.message}")
+        return Result.failure(cause)
+    }
+
+    /**
+     * config.conf と翻訳を読み込み直す。config.conf に誤りがある場合は、どちらも今のまま変えない
+     *
+     * 接続中のデータベースは切り替えられないため、起動したときの設定を使い続ける。
+     *
+     * @return データベースの設定が起動したときから変わっていて、再起動が必要なら true
+     */
+    fun reload(): Result<Boolean> =
+        loadConfig().map { loaded ->
+            val database = get<TazunaConfig>().database
+            GlobalContext.get().declare(loaded.copy(database = database))
+            get<Translations>().load()
+            loaded.database != database
+        }
 
     /**
      * Koin DI コンテナの初期化
@@ -103,7 +126,7 @@ open class Tazuna(
             module {
                 single<Tazuna> { this@Tazuna }
                 single<TazunaConfig> { config }
-                single { Translations(dataFolder.resolve("translate"), config.defaultLocale, this@Tazuna.logger) }
+                single { Translations(dataFolder.resolve("translate"), { get<TazunaConfig>().defaultLocale }, this@Tazuna.logger) }
                 single { ServerName() }
                 single { AnimalStore() }
                 single { DepartureService() }
