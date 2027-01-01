@@ -28,13 +28,21 @@ updates:
     schedule:
       interval: "weekly"
     groups:
-      tanstack:
+      # lockfile を変える PR が続けてマージされると、競合なしで壊れた lockfile になることがあるため、
+      # minor / patch は 1 つの PR にまとめる (major は依存ごとに個別の PR)
+      npm-minor-patch:
         patterns:
-          - "@tanstack/*"
-      fumadocs:
-        patterns:
-          - "fumadocs-*"
+          - "*"
+        exclude-patterns:
+          - "vite"
+          - "vite-plus"
+          - "@voidzero-dev/vite-plus-*"
+        update-types:
+          - "minor"
+          - "patch"
+      # vite は npm: エイリアスで Dependabot が更新できず、このグループはよく失敗するので分けておく
       vite-plus:
         patterns:
           - "vite"
           - "vite-plus"
+          - "@voidzero-dev/vite-plus-*"
